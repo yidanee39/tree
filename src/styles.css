@@ -63,6 +63,7 @@ small { font-size: 14px; color: #414a62; }
 .hint { display: flex; justify-content: space-between; margin-top: -6px; }
 .error { color: #8f2618; }
 .btn { flex: 1; min-height: 50px; padding: 10px 18px; border: 0; border-radius: 6px; background: var(--navy); color: #fff; font-weight: 600; }
+a.btn { display: grid; place-items: center; text-decoration: none; }
 .btn:hover { background: #38466c; }
 .btn:disabled { opacity: .55; cursor: default; }
 .btn.quiet { background: #ffffffb8; color: var(--navy); font-weight: 400; box-shadow: inset 0 0 0 1px var(--line); }
@@ -84,6 +85,15 @@ footer { position: relative; z-index: 2; margin-top: 28px; text-align: center; f
 .styles button { font-size: 15px; }
 [role='radio'][aria-checked='true'] { font-weight: 600; color: #8f2618; }
 [role='radio'][aria-checked='true'] img { background: var(--ring) center / 100% 100% no-repeat; }
+
+/* 휴대폰에서는 두 줄로 놓고 옆으로 밀어서 봅니다. 끝에 다음 오너먼트가 살짝 보이게 합니다. */
+@media (max-width: 600px) {
+  .kinds {
+    grid-template: auto auto / none; grid-auto-flow: column; grid-auto-columns: 23.5%;
+    margin: 0 -24px; padding: 0 24px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 24px;
+  }
+  .kinds button { scroll-snap-align: start; }
+}
 
 .letter h2 { font-size: 17px; font-weight: 600; }
 .letter .hand { font-size: 17px; line-height: 1.75; white-space: pre-wrap; max-height: 32vh; overflow-y: auto; }
