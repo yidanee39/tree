@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import Footer from '../components/Footer.jsx'
+import { myTrees } from '../lib/remember.js'
 import Tree from '../components/Tree.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go, linkOf } from '../lib/router.js'
@@ -33,6 +35,7 @@ export default function Home({ onCreated }) {
     setError('')
     try {
       await store.createTree({ code, style, name: name.trim(), password })
+      myTrees.set(code, true)
       onCreated(code)
       go(code)
     } catch (err) {
@@ -110,6 +113,7 @@ export default function Home({ onCreated }) {
             </form>
           )}
         </div>
+        <Footer />
       </section>
     </main>
   )

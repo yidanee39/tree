@@ -69,6 +69,10 @@ small { font-size: 14px; color: #414a62; }
 .btn.quiet:hover { background: #fff; }
 .row { display: flex; gap: 10px; }
 .row .quiet { flex: 0 1 96px; }
+.row .wide { flex: 1; }
+.note:empty { display: none; }
+.address { text-align: center; user-select: all; -webkit-user-select: all; }
+footer { position: relative; z-index: 2; margin-top: 28px; text-align: center; font-size: 13px; color: #414a62; }
 .links { display: flex; justify-content: space-between; flex-wrap: wrap; }
 .link { min-height: 44px; border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 
@@ -83,6 +87,13 @@ small { font-size: 14px; color: #414a62; }
 
 .letter h2 { font-size: 17px; font-weight: 600; }
 .letter .hand { font-size: 17px; line-height: 1.75; white-space: pre-wrap; max-height: 32vh; overflow-y: auto; }
+
+.picture { margin: auto; width: min(400px, 100vw - 32px); max-height: calc(100dvh - 32px); padding: 14px; border: 0; border-radius: 8px; background: #fff; color: var(--navy); }
+.picture[open] { display: flex; flex-direction: column; gap: 12px; }
+.picture::backdrop { background: #10162ab3; }
+.picture img { display: block; min-height: 0; width: 100%; object-fit: contain; -webkit-touch-callout: default; }
+.picture p { font-size: 14px; }
+.picture .btn { flex: none; }
 
 .demo { position: relative; z-index: 3; padding: 6px 12px; background: #171c2e; color: #fff; font-size: 13px; text-align: center; }
 
