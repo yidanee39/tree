@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import OwnerActions from '../components/OwnerActions.jsx'
-import Footer, { WHISPER } from '../components/Footer.jsx'
+import Footer from '../components/Footer.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
@@ -296,7 +296,6 @@ export default function TreePage({ code }) {
             </>
           )}
         </div>
-        <p className="whisper">{WHISPER}</p>
         <Footer />
       </section>
     </main>
