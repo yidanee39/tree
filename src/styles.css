@@ -10,7 +10,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--bg); transition: background-color 2s; -webkit-text-size-adjust: 100%; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+html.ready { transition: background-color 2s; }
 body { font: 16px/1.55 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: var(--navy); word-break: keep-all; overflow-wrap: anywhere; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
