@@ -4,11 +4,14 @@ import Ornament, { ORNAMENTS } from './Ornament.jsx'
 // 오너먼트를 누르면 그 오너먼트에 매달린 편지가 펼쳐집니다.
 export default function LetterModal({ ornament: o, to, owner, onMove, onClose }) {
   const dialog = useRef(null)
-  useEffect(() => { dialog.current.showModal() }, [])
+  useEffect(() => {
+    dialog.current.showModal()
+    dialog.current.focus() // 버튼에 선택 테두리가 생기지 않게 편지 자체에 초점을 둡니다
+  }, [])
   const close = () => dialog.current.close()
 
   return (
-    <dialog ref={dialog} className="letter" onClose={onClose} onClick={(e) => e.target === dialog.current && close()} aria-labelledby="letter-from">
+    <dialog ref={dialog} tabIndex={-1} className="letter" onClose={onClose} onClick={(e) => e.target === dialog.current && close()} aria-labelledby="letter-from">
       <div className="letter-body" key={o.id}>
         <div className="letter-ornament"><Ornament kind={o.kind} /></div>
         <article className="sheet">
@@ -21,7 +24,7 @@ export default function LetterModal({ ornament: o, to, owner, onMove, onClose })
       </div>
       <div className="row">
         {onMove && <button className="btn quiet" onClick={() => onMove(-1)}>이전</button>}
-        <button className="btn" autoFocus onClick={close}>닫기</button>
+        <button className="btn" onClick={close}>닫기</button>
         {onMove && <button className="btn quiet" onClick={() => onMove(1)}>다음</button>}
       </div>
     </dialog>

@@ -119,6 +119,8 @@ footer { position: relative; z-index: 2; margin-top: 28px; text-align: center; f
 
 /* ---------- 편지: 오너먼트 끈에 매달린 종이 ---------- */
 .letter { margin: auto; width: min(380px, 100vw - 40px); max-height: none; padding: 0; border: 0; background: none; color: var(--navy); overflow: visible; }
+/* 눌러서 볼 때는 파란 선택 테두리를 숨기고, 키보드(Tab)로 옮겨 다닐 때만 보여 줍니다. */
+html:not(.keys) :is(.letter, .letter *, .hung):focus-visible, .letter:focus-visible { outline: none; }
 .letter[open] { display: flex; flex-direction: column; gap: 14px; }
 .letter::backdrop { background: #10162abf; animation: fade .3s; }
 .letter-ornament { position: relative; z-index: 1; width: 128px; margin: 0 auto -58px; transform-origin: 50% 0; animation: swing 1.6s ease-out; }
