@@ -2,8 +2,18 @@ import { useSyncExternalStore } from 'react'
 
 // 시간대마다 흐르는 오르골. 곡을 더하려면 tools/musicbox.py 로 mp3 를 만들고 여기에 적습니다.
 // seconds 는 스크립트가 알려 주는 반복 길이입니다.
-const SILENT_NIGHT = { file: 'silent-night', title: '고요한 밤 거룩한 밤', seconds: 49.0909 }
-const BY_PERIOD = { '00': SILENT_NIGHT, '02': SILENT_NIGHT }
+const SILENT = { file: 'silent-night', title: '고요한 밤 거룩한 밤', seconds: 49.0909 }
+const JOY = { file: 'joy-to-the-world', title: '기쁘다 구주 오셨네', seconds: 46.5306 }
+const JINGLE = { file: 'jingle-bells', title: '징글벨', seconds: 47.4074 }
+const TREE = { file: 'o-christmas-tree', title: '오 크리스마스 트리', seconds: 42.3529 }
+const NOEL = { file: 'the-first-noel', title: '저 들 밖에 한밤중에', seconds: 45 }
+const BY_PERIOD = {
+  '06': JOY, '08': JOY,
+  '10': JINGLE, '12': JINGLE, '14': JINGLE,
+  '16': TREE, '18': TREE,
+  '20': NOEL, '22': NOEL,
+  '00': SILENT, '02': SILENT, '04': SILENT,
+}
 export const songOf = (period) => BY_PERIOD[period] ?? null
 
 const files = import.meta.glob('../sound/*.mp3', { eager: true, import: 'default', query: '?url' })
