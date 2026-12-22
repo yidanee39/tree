@@ -17,9 +17,7 @@ const BY_PERIOD = {
 export const songOf = (period) => BY_PERIOD[period] ?? null
 
 const files = import.meta.glob('../sound/*.mp3', { eager: true, import: 'default', query: '?url' })
-const KEY = 'tree-music'
-let on = false
-try { on = localStorage.getItem(KEY) === 'on' } catch { /* 저장소를 못 쓰는 환경 */ }
+let on = false // 들어올 때마다 무음으로 시작합니다
 let song = null
 let ctx = null
 let playing = null // { file, gain, source }
@@ -68,7 +66,6 @@ function unlock() {
   ctx.resume()
   sync()
 }
-if (on) addEventListener('click', unlock, { once: true, capture: true })
 document.addEventListener('visibilitychange', () => {
   if (ctx) document.hidden ? ctx.suspend() : ctx.resume()
 })
@@ -79,7 +76,6 @@ export function setSong(next) {
 }
 export function toggleMusic() {
   on = !on
-  try { localStorage.setItem(KEY, on ? 'on' : 'off') } catch { /* 이번에만 유지 */ }
   if (on) unlock()
   else sync()
   listeners.forEach((fn) => fn())
