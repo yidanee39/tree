@@ -10,7 +10,7 @@ const cleanCode = (v) => v.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)
 const randomCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('')
 
-export default function Home({ onCreated }) {
+export default function Home({ period, onCreated }) {
   const [mode, setMode] = useState('start')
   const [name, setName] = useState('')
   const [code, setCode] = useState(randomCode)
@@ -54,7 +54,7 @@ export default function Home({ onCreated }) {
   return (
     <main className="layout">
       <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1></header>
-      <section className="stage"><Hills /><Tree ornaments={DECOR} /></section>
+      <section className="stage"><Hills period={period} /><Tree ornaments={DECOR} /></section>
       <section className="ground">
         <div className="panel">
           {mode === 'start' && (

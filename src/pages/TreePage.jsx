@@ -5,11 +5,12 @@ import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Hills } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
 import { firstFree, PER_TREE } from '../lib/slots.js'
+import { keepLetter, myLetter } from '../lib/myLetters.js'
 import { messageOf, store } from '../lib/store.js'
 
 const LETTER_MAX = 200
 
-export default function TreePage({ code, isOwner }) {
+export default function TreePage({ code, period, isOwner }) {
   const [tree, setTree] = useState(null)
   const [loadError, setLoadError] = useState(null)
   const [letters, setLetters] = useState(isOwner ? {} : null) // null 이면 방문자
@@ -55,7 +56,7 @@ export default function TreePage({ code, isOwner }) {
     return (
       <main className="layout">
         <header className="top"><h1>{loadError ? (missing ? '트리를 찾지 못했어요' : '트리를 불러오지 못했어요') : '트리를 불러오는 중'}</h1></header>
-        <section className="stage"><Hills /><Tree ornaments={[]} /></section>
+        <section className="stage"><Hills period={period} /><Tree ornaments={[]} /></section>
         <section className="ground"><div className="panel">
           {loadError && (
             <>
@@ -85,6 +86,7 @@ export default function TreePage({ code, isOwner }) {
     setError('')
     try {
       const o = await store.hang({ code, slot, kind, nickname: nickname.trim(), letter: letter.trim() })
+      keepLetter(o.id, letter.trim())
       setTree((t) => ({ ...t, ornaments: [...t.ornaments.filter((x) => x.id !== o.id), o] }))
       setPage(Math.floor(o.slot / PER_TREE))
       setJustHung(o.id)
@@ -111,6 +113,8 @@ export default function TreePage({ code, isOwner }) {
     setBusy(false)
   }
 
+  const text = opened ? letters?.[opened.id] ?? myLetter(opened.id) : undefined
+
   const open = (o) => {
     setOpened(o)
     setPage(Math.floor(o.slot / PER_TREE))
@@ -129,7 +133,7 @@ export default function TreePage({ code, isOwner }) {
       </header>
 
       <section className="stage">
-        <Hills />
+        <Hills period={period} />
         <Tree
           ornaments={ornaments}
           page={page}
@@ -170,7 +174,7 @@ export default function TreePage({ code, isOwner }) {
               <div className="kinds" role="radiogroup" aria-label="오너먼트 모양">
                 {KINDS.map((k) => (
                   <button key={k} role="radio" aria-checked={k === kind} onClick={() => setKind(k)}>
-                    <Ornament kind={k} /><span>{ORNAMENTS[k].label}</span>
+                    <Ornament kind={k} /><span>{ORNAMENTS[k]}</span>
                   </button>
                 ))}
               </div>
@@ -186,7 +190,7 @@ export default function TreePage({ code, isOwner }) {
               <label>{tree.name}님에게 보내는 편지
                 <textarea autoFocus rows={4} value={letter} maxLength={LETTER_MAX} onChange={(e) => setLetter(e.target.value)} placeholder="메리 크리스마스!" />
               </label>
-              <small className="hint"><span>{tree.name}님만 읽을 수 있어요</span><span>{letter.length}/{LETTER_MAX}</span></small>
+              <small className="hint"><span>{tree.name}님과 나만 읽을 수 있어요</span><span>{letter.length}/{LETTER_MAX}</span></small>
               {error && <p className="error" role="alert">{error}</p>}
               <div className="row">
                 <button type="button" className="btn quiet" onClick={() => show('pick')}>뒤로</button>
@@ -197,7 +201,7 @@ export default function TreePage({ code, isOwner }) {
 
           {mode === 'done' && (
             <>
-              <p role="status">{nickname.trim()}님의 오너먼트를 달았어요. 편지는 {tree.name}님이 읽을 수 있어요.</p>
+              <p role="status">{nickname.trim()}님의 오너먼트를 달았어요. 오너먼트를 누르면 내가 쓴 편지를 다시 볼 수 있어요.</p>
               <button className="btn" onClick={() => go('')}>나도 트리 만들기</button>
               <button className="btn quiet" onClick={() => show('name')}>하나 더 달기</button>
             </>
@@ -205,14 +209,15 @@ export default function TreePage({ code, isOwner }) {
 
           {mode === 'view' && opened && (
             <article className="letter" aria-live="polite">
-              <h2>{opened.nickname}님의 {ORNAMENTS[opened.kind]?.label}</h2>
-              {letters
-                ? <p className="hand">{letters[opened.id] ?? '새로 도착한 편지예요. 비밀번호를 다시 입력하면 읽을 수 있어요.'}</p>
-                : <p>편지는 {tree.name}님만 읽을 수 있어요.</p>}
+              <h2>{opened.nickname}님의 {ORNAMENTS[opened.kind]}</h2>
+              {text !== undefined
+                ? <p className="hand">{text}</p>
+                : <p>{letters ? '새로 도착한 편지예요. 비밀번호를 다시 입력하면 읽을 수 있어요.' : `편지는 ${tree.name}님과 쓴 사람만 읽을 수 있어요.`}</p>}
+              {!letters && text !== undefined && <small>내가 쓴 편지예요. 이 브라우저에서만 보여요.</small>}
               <div className="row">
                 {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(-1)}>이전</button>}
-                <button className="btn" onClick={() => show(letters && !(opened.id in letters) ? 'unlock' : home)}>
-                  {letters && !(opened.id in letters) ? '편지 읽기' : '닫기'}
+                <button className="btn" onClick={() => show(letters && text === undefined ? 'unlock' : home)}>
+                  {letters && text === undefined ? '편지 읽기' : '닫기'}
                 </button>
                 {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(1)}>다음</button>}
               </div>
