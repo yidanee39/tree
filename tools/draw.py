@@ -210,7 +210,7 @@ def glow(k,cols,n):
         s.line([(x,y),(x+l*.35,y-s.r.uniform(2,9)),(x+l*.7,y+s.r.uniform(-4,5)),(x+l,y-s.r.uniform(0,8))],s.r.uniform(13,24),c,.80-t*.22,jit=1.0)
     s.save('glow-'+k,q=74)
 def heaven():
-    for n,c,seed in (('sun','#f7cd62',6),):
+    for n,c,seed in (('sunrise','#dc5f38',4),('sun','#f7cd62',6)):
         s=Sheet('#efdca6',seed,1,220,220); s.fill(circ(110,110,74),c,17,.66,ang=-.6,p=.98,passes=2,over=2.5); s.line(circ(110,110,77,n=14,ext=.5),7,c,.9,jit=1.6); s.save(n,q=84)
     s=Sheet('#26314f',5,1,220,220); s.fill(circ(104,112,78),'#f6e6b4',9,.6,ang=.8,p=.98,passes=2,over=1); yy,xx=np.mgrid[0:220,0:220]; s.a*=np.clip((np.hypot(xx-123,yy-102)-73+fld(2.2,s.r,220,220)*1.4)/3,0,1).astype(np.float32); s.save('moon',q=84)
     s=Sheet('#26314f',9,1,1600,900)

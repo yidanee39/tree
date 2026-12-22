@@ -58,7 +58,7 @@ function Sky() {
     <div className="sky">
       <Layers className="sky-layer" imageOf={(p) => colorsOf(p).sky} />
       <div className="orbit">
-        {['sun', 'moon'].map((name) => (
+        {['sunrise', 'sun', 'moon'].map((name) => (
           <img key={name} src={art(name)} alt="" data-on={name === body} style={body ? { left: `${x}%`, bottom: `${y}%` } : { left: name === 'moon' ? '88%' : '84%', bottom: '-20%' }} />
         ))}
       </div>
