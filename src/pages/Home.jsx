@@ -6,6 +6,7 @@ import { go, linkOf } from '../lib/router.js'
 import { decorOf, TREES } from '../lib/slots.js'
 import { art } from '../lib/art.js'
 import { useDark } from '../lib/time.js'
+import { useLock } from '../lib/lock.js'
 import { myTrees } from '../lib/mine.js'
 import { isDemo, isValidCode, messageOf, store } from '../lib/store.js'
 
@@ -25,14 +26,18 @@ export default function Home() {
   const [busy, setBusy] = useState(false)
 
   const [mine] = useState(myTrees)
+  const once = useLock()
 
   const show = (m) => { setMode(m); setError('') }
 
-  const create = async (e) => {
+  const create = (e) => {
     e.preventDefault()
     if (!name.trim()) return setError('트리에 붙일 이름을 적어 주세요.')
     if (!isValidCode(code)) return setError(messageOf({ message: 'bad_code' }))
     if (password.length < 6) return setError('비밀번호는 6자 이상으로 정해 주세요.')
+    once(saveTree)
+  }
+  const saveTree = async () => {
     setBusy(true)
     setError('')
     try {

@@ -9,6 +9,7 @@ import { go } from '../lib/router.js'
 import { freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
 import { koreanTime } from '../lib/time.js'
 import { useDrag, useSwipe } from '../lib/gesture.js'
+import { useLock } from '../lib/lock.js'
 import { forget, remember } from '../lib/mine.js'
 import { messageOf, store } from '../lib/store.js'
 
@@ -30,6 +31,11 @@ export default function TreePage({ code }) {
   const [justHung, setJustHung] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  const once = useLock()
+  const doneAt = useRef(0)
+  // 연타하던 손가락이 새로 나온 버튼까지 누르지 않게 잠깐 기다립니다.
+  const calm = (fn) => () => { if (Date.now() - doneAt.current > 700) fn() }
 
   const load = useCallback(async () => {
     try {
@@ -111,9 +117,12 @@ export default function TreePage({ code }) {
     show('pick')
   }
 
-  const hang = async (e) => {
+  const hang = (e) => {
     e.preventDefault()
     if (!letter.trim()) return setError('짧은 인사라도 한 줄 적어 주세요.')
+    once(saveLetter)
+  }
+  const saveLetter = async () => {
     setBusy(true)
     setError('')
     try {
@@ -124,6 +133,7 @@ export default function TreePage({ code }) {
       setLetter('')
       setDraft(null)
       setSealed(false)
+      doneAt.current = Date.now()
       show('done')
     } catch (err) {
       setError(messageOf(err))
@@ -131,8 +141,11 @@ export default function TreePage({ code }) {
     setBusy(false)
   }
 
-  const unlock = async (e) => {
+  const unlock = (e) => {
     e.preventDefault()
+    once(claim)
+  }
+  const claim = async () => {
     setBusy(true)
     setError('')
     try {
@@ -250,8 +263,8 @@ export default function TreePage({ code }) {
           {mode === 'done' && (
             <>
               <p role="status">{nickname.trim()}님의 오너먼트를 달았어요. 오너먼트를 누르면 내가 쓴 편지를 다시 볼 수 있어요.</p>
-              <button className="btn" onClick={() => go('')}>나도 트리 만들기</button>
-              <button className="btn quiet" onClick={() => show('name')}>하나 더 달기</button>
+              <button className="btn" onClick={calm(() => go(''))}>나도 트리 만들기</button>
+              <button className="btn quiet" onClick={calm(() => show('name'))}>하나 더 달기</button>
             </>
           )}
 
