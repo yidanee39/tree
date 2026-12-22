@@ -56,7 +56,8 @@ export default function OwnerActions({ tree, code, page }) {
     setNote('')
     if (navigator.share) {
       try {
-        return await navigator.share({ title, text: `${title}에 오너먼트를 달아 주세요!`, url: link })
+        // 주소를 url 로 따로 넘기면 앱마다 줄바꿈을 다르게 붙여서, 글 안에 함께 넣습니다.
+        return await navigator.share({ text: `🎄 ${title}에 놀러 오세요!\n오너먼트를 달고 편지도 남겨 주세요 💌\n${link}` })
       } catch (e) {
         if (e.name === 'AbortError') return // 공유 창을 그냥 닫은 경우
       }
