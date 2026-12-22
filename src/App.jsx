@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import Scene from './components/Scene.jsx'
 import Home from './pages/Home.jsx'
 import TreePage from './pages/TreePage.jsx'
-import { PERIODS, usePeriod } from './lib/time.js'
+import { PERIODS, PeriodContext, usePeriod } from './lib/time.js'
 import { useCode } from './lib/router.js'
 import { isDemo } from './lib/store.js'
 import { art } from './lib/art.js'
 
-const SKY = { dawn: '#4d4c76', morning: '#93b8c4', noon: '#6c9fba', afternoon: '#c9794f', night: '#1f2745' }
+const PAPER = { dawn: '#5b5478', morning: '#efdca6', noon: '#bcd3d9', afternoon: '#e3a279', night: '#26314f' }
 
 export default function App() {
   const now = usePeriod()
@@ -19,15 +19,15 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.period = period
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', SKY[period])
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', PAPER[period])
   }, [period])
 
-  const root = { '--btn': `url(${art('btn')})`, '--ring': `url(${art('ring')})`, '--paper': `url(${art('paper')})` }
+  const vars = { '--ring': `url(${art('ring')})`, '--paper': `url(${art('paper')})` }
 
   return (
-    <>
-      <Scene period={period} />
-      <div className="page" style={root}>
+    <PeriodContext.Provider value={period}>
+      <div className="page" style={vars}>
+        <Scene />
         {(isDemo || import.meta.env.DEV) && (
           <div className="demo">
             <span>{isDemo ? '미리보기 모드' : '개발 모드'}</span>
@@ -37,11 +37,11 @@ export default function App() {
           </div>
         )}
         {code ? (
-          <TreePage key={code} code={code} period={period} isOwner={owned === code} />
+          <TreePage key={code} code={code} isOwner={owned === code} />
         ) : (
-          <Home period={period} onCreated={setOwned} />
+          <Home onCreated={setOwned} />
         )}
       </div>
-    </>
+    </PeriodContext.Provider>
   )
 }

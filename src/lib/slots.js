@@ -1,13 +1,10 @@
-// 트리(400x520) 위에 오너먼트를 달 수 있는 자리. 한 그루에 20개까지 달리고,
-// 다 차면 다음 그루로 넘어갑니다. 앞쪽 자리부터 자동으로 추천합니다.
-export const SLOTS = [
-  [200, 300], [146, 236], [254, 240], [120, 350], [280, 350],
-  [200, 128], [160, 412], [244, 412], [200, 204], [96, 428],
-  [304, 428], [168, 164], [234, 168], [152, 314], [250, 318],
-  [200, 368], [120, 452], [282, 452], [200, 252], [200, 456],
-]
-export const PER_TREE = SLOTS.length
+import SLOTS from './slots.json' // tools/draw.py 가 만든, 트리마다 오너먼트를 매달 자리(%)
 
-export function firstFree(taken, fromPage = 0) {
-  for (let s = fromPage * PER_TREE; ; s++) if (!taken.has(s)) return s
+// 한 그루에 20개까지 달리고, 다 차면 다음 그루로 넘어갑니다. 앞쪽 자리부터 자동으로 추천합니다.
+export const PER_TREE = 20
+export const TREES = { line: '한 줄 트리', fill: '색칠 트리', branch: '가지 트리' }
+export const slotsOf = (style) => SLOTS[style] ?? SLOTS.line
+
+export function firstFree(taken) {
+  for (let s = 0; ; s++) if (!taken.has(s)) return s
 }

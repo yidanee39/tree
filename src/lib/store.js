@@ -27,8 +27,8 @@ function supabaseStore() {
     return data
   }
   return {
-    createTree: ({ code, name, password }) =>
-      call('xmas_create_tree', { p_code: code, p_name: name, p_password: password }),
+    createTree: ({ code, style, name, password }) =>
+      call('xmas_create_tree', { p_code: code, p_style: style, p_name: name, p_password: password }),
     getTree: (code) => call('xmas_get_tree', { p_code: code }),
     hang: ({ code, slot, kind, nickname, letter }) =>
       call('xmas_hang_ornament', {
@@ -44,10 +44,10 @@ function supabaseStore() {
 
 /* ---------- 데모: 이 브라우저의 localStorage 에만 저장 ---------- */
 function demoStore() {
-  const KEY = 'tree-demo-v1'
+  const KEY = 'tree-demo-v2'
   const sample = {
     sample: {
-      name: '다니', password: 'santa1',
+      name: '다니', style: 'branch', password: 'santa1',
       ornaments: [
         ['reindeer', '민지', '올해도 같이 웃어 줘서 고마워. 내년 겨울에도 붕어빵 먹으러 가자!'],
         ['mitten', '준호', '감기 조심하고 메리 크리스마스!'],
@@ -74,15 +74,15 @@ function demoStore() {
     return db[code]
   }
   return {
-    async createTree({ code, name, password }) {
+    async createTree({ code, style, name, password }) {
       const db = load()
       if (Object.hasOwn(db, code)) throw new Error('code_taken')
-      db[code] = { name, password, ornaments: [] }
+      db[code] = { style, name, password, ornaments: [] }
       save()
     },
     async getTree(code) {
       const t = find(code)
-      return { name: t.name, ornaments: t.ornaments.map(({ letter, ...o }) => o) }
+      return { name: t.name, style: t.style ?? 'line', ornaments: t.ornaments.map(({ letter, ...o }) => o) }
     },
     async hang({ code, slot, kind, nickname, letter }) {
       const t = find(code)

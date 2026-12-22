@@ -15,6 +15,10 @@ create table if not exists public.xmas_trees (
   created_at    timestamptz not null default now()
 );
 
+-- 트리 모양: line(한 줄), fill(색칠), branch(가지)
+alter table public.xmas_trees add column if not exists style text not null default 'line'
+  check (style in ('line','fill','branch'));
+
 create table if not exists public.xmas_ornaments (
   id         uuid primary key default gen_random_uuid(),
   tree_id    uuid not null references public.xmas_trees(id) on delete cascade,
@@ -32,8 +36,9 @@ alter table public.xmas_trees     enable row level security;
 alter table public.xmas_ornaments enable row level security;
 revoke all on public.xmas_trees, public.xmas_ornaments from anon, authenticated;
 
--- 1) 트리 만들기
-create or replace function public.xmas_create_tree(p_code text, p_name text, p_password text)
+-- 1) 트리 만들기 (예전 버전을 먼저 실행했더라도 다시 실행하면 새 버전으로 바뀝니다)
+drop function if exists public.xmas_create_tree(text, text, text);
+create or replace function public.xmas_create_tree(p_code text, p_style text, p_name text, p_password text)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if p_code !~ '^[a-z0-9-]{4,20}$' or p_code in ('assets','index','favicon') then
@@ -42,8 +47,8 @@ begin
   if char_length(p_password) not between 6 and 30 then
     raise exception 'bad_password';
   end if;
-  insert into public.xmas_trees (code, name, password_hash)
-  values (p_code, trim(p_name), extensions.crypt(p_password, extensions.gen_salt('bf')));
+  insert into public.xmas_trees (code, style, name, password_hash)
+  values (p_code, p_style, trim(p_name), extensions.crypt(p_password, extensions.gen_salt('bf')));
 exception when unique_violation then
   raise exception 'code_taken';
 end $$;
@@ -57,6 +62,7 @@ begin
   if not found then raise exception 'not_found'; end if;
   return json_build_object(
     'name', t.name,
+    'style', t.style,
     'ornaments', coalesce((
       select json_agg(json_build_object(
         'id', o.id, 'slot', o.slot, 'kind', o.kind, 'nickname', o.nickname) order by o.slot)
@@ -110,10 +116,10 @@ begin
 end $$;
 
 revoke execute on function
-  public.xmas_create_tree(text, text, text), public.xmas_get_tree(text),
+  public.xmas_create_tree(text, text, text, text), public.xmas_get_tree(text),
   public.xmas_hang_ornament(text, int, text, text, text), public.xmas_read_letters(text, text)
 from public;
 grant execute on function
-  public.xmas_create_tree(text, text, text), public.xmas_get_tree(text),
+  public.xmas_create_tree(text, text, text, text), public.xmas_get_tree(text),
   public.xmas_hang_ornament(text, int, text, text, text), public.xmas_read_letters(text, text)
 to anon, authenticated;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import ShareLink from '../components/ShareLink.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
-import { Hills } from '../components/Scene.jsx'
+import { Snow } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
 import { firstFree, PER_TREE } from '../lib/slots.js'
 import { keepLetter, myLetter } from '../lib/myLetters.js'
@@ -10,7 +10,7 @@ import { messageOf, store } from '../lib/store.js'
 
 const LETTER_MAX = 200
 
-export default function TreePage({ code, period, isOwner }) {
+export default function TreePage({ code, isOwner }) {
   const [tree, setTree] = useState(null)
   const [loadError, setLoadError] = useState(null)
   const [letters, setLetters] = useState(isOwner ? {} : null) // null 이면 방문자
@@ -56,8 +56,8 @@ export default function TreePage({ code, period, isOwner }) {
     return (
       <main className="layout">
         <header className="top"><h1>{loadError ? (missing ? '트리를 찾지 못했어요' : '트리를 불러오지 못했어요') : '트리를 불러오는 중'}</h1></header>
-        <section className="stage"><Hills period={period} /><Tree ornaments={[]} /></section>
-        <section className="ground"><div className="panel">
+        <section className="stage"><Tree ornaments={[]} /></section>
+        <section className="ground"><Snow /><div className="panel">
           {loadError && (
             <>
               <p>{missing ? `‘${code}’ 코드로 만든 트리가 없어요. 주소를 다시 확인해 주세요.` : messageOf(loadError)}</p>
@@ -129,12 +129,12 @@ export default function TreePage({ code, period, isOwner }) {
     <main className="layout">
       <header className="top">
         <h1>{tree.name}의 트리</h1>
-        <p>{ornaments.length ? `오너먼트 ${ornaments.length}개가 달려 있어요` : '첫 오너먼트를 기다리고 있어요'}</p>
+        <p>{ornaments.length ? `오너먼트 ${ornaments.length}개` : '첫 오너먼트를 기다리고 있어요'}</p>
       </header>
 
       <section className="stage">
-        <Hills period={period} />
         <Tree
+          style={tree.style}
           ornaments={ornaments}
           page={page}
           activeId={mode === 'view' ? opened?.id : null}
@@ -152,7 +152,7 @@ export default function TreePage({ code, period, isOwner }) {
         )}
       </section>
 
-      <section className="ground">
+      <section className="ground"><Snow />
         <div className="panel">
           {mode === 'name' && (
             <form onSubmit={startPick} noValidate>

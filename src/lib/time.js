@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 // 시간대 구간. start 시각부터 다음 구간 전까지 적용됩니다.
 export const PERIODS = [
@@ -23,3 +23,7 @@ export function usePeriod() {
   }, [])
   return period
 }
+
+// 지금 화면에 적용된 시간대. 새벽과 밤에는 어두운 종이용 그림을 씁니다.
+export const PeriodContext = createContext('noon')
+export const useDark = () => ['dawn', 'night'].includes(useContext(PeriodContext))

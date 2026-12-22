@@ -13,7 +13,7 @@ npm run dev
 
 ## Supabase 연결
 
-주소와 publishable 키는 `.env` 에 들어 있습니다. 처음 한 번만 대시보드 > SQL Editor 에서 `supabase/schema.sql` 전체를 실행하세요. 이름이 모두 `xmas_` 로 시작해서 기존 테이블과 섞이지 않습니다.
+주소와 publishable 키는 `.env` 에 들어 있습니다. 대시보드 > SQL Editor 에서 `supabase/schema.sql` 전체를 실행하세요. 이 파일이 바뀌었을 때도 전체를 다시 실행하면 됩니다(기존 데이터는 유지됩니다). 이름이 모두 `xmas_` 로 시작해서 기존 테이블과 섞이지 않습니다.
 
 ## 배포 (GitHub Pages)
 
@@ -24,10 +24,10 @@ npm run dev
 | 바꿀 것 | 파일 |
 | --- | --- |
 | 시간대 구간 | `src/lib/time.js` |
-| 시간대별 하늘과 언덕 색 | `tools/draw.py` 의 `SKY`, `LAND` (고친 뒤 스크립트를 다시 실행) |
-| 시간대별 글자색, 해와 달 위치 | `src/styles.css` 의 `[data-period]` |
-| 오너먼트 그림 | `src/art/o-*.webp` (종류를 추가하면 `Ornament.jsx` 와 `schema.sql` 의 `kind` 목록도 수정) |
-| 오너먼트 자리 | `src/lib/slots.js` |
+| 시간대별 종이 색과 글자색 | `src/styles.css` 의 `[data-period]` |
+| 그림 (트리 3종, 오너먼트 10종, 눈밭) | `tools/draw.py` (고친 뒤 실행하면 `src/art` 와 오너먼트 자리 `slots.json` 이 새로 만들어짐) |
+
+트리나 오너먼트 종류를 추가하면 `slots.js` / `Ornament.jsx` 의 이름 목록과 `schema.sql` 의 `style` / `kind` 목록도 함께 고쳐야 합니다.
 
 ## 데이터 보호
 

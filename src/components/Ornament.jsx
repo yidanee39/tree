@@ -1,4 +1,5 @@
 import { art } from '../lib/art.js'
+import { useDark } from '../lib/time.js'
 
 export const ORNAMENTS = {
   bauble: '구슬',
@@ -15,5 +16,6 @@ export const ORNAMENTS = {
 export const KINDS = Object.keys(ORNAMENTS)
 
 export default function Ornament({ kind }) {
-  return <img src={art('o-' + (kind in ORNAMENTS ? kind : 'bauble'))} alt="" draggable="false" />
+  const dark = useDark()
+  return <img src={art(`o-${kind in ORNAMENTS ? kind : 'bauble'}${dark ? '-dark' : ''}`)} alt="" draggable="false" />
 }
