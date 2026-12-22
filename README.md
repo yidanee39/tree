@@ -1,6 +1,6 @@
 # 같이 꾸미는 트리
 
-내 코드로 트리를 만들고 링크(`사이트주소/코드`)를 보내면, 친구들이 닉네임을 적고 오너먼트를 골라 편지와 함께 달아 주는 크리스마스 사이트입니다.
+내 코드로 트리를 만들고 링크(`https://yidanee39.github.io/tree/?코드`)를 보내면, 친구들이 닉네임을 적고 오너먼트를 골라 편지와 함께 달아 주는 크리스마스 사이트입니다.
 
 ## 실행
 
@@ -9,18 +9,15 @@ npm install
 npm run dev
 ```
 
-Supabase 키가 없으면 미리보기 모드로 동작합니다. 데이터는 그 브라우저에만 저장되고, 화면 위에서 시간대를 바꿔 볼 수 있습니다. 예시 트리는 `/sample` (비밀번호 `santa1`)입니다.
+`npm run demo` 로 켜면 DB 없이 그 브라우저에만 저장하는 미리보기 모드로 동작합니다. 예시 트리는 `/tree/?sample` (비밀번호 `santa1`)입니다.
 
 ## Supabase 연결
 
-1. 대시보드 > SQL Editor 에 `supabase/schema.sql` 전체를 붙여넣고 실행합니다. 이름이 모두 `xmas_` 로 시작해서 기존 테이블과 섞이지 않습니다.
-2. `.env.example` 을 `.env.local` 로 복사하고 publishable(anon) 키를 넣습니다.
-3. `npm run dev` 를 다시 실행합니다. 상단 막대의 글자가 `미리보기 모드`에서 `개발 모드`로 바뀌면 연결된 것입니다. 배포한 사이트에서는 막대가 나오지 않습니다.
+주소와 publishable 키는 `.env` 에 들어 있습니다. 처음 한 번만 대시보드 > SQL Editor 에서 `supabase/schema.sql` 전체를 실행하세요. 이름이 모두 `xmas_` 로 시작해서 기존 테이블과 섞이지 않습니다.
 
-## 배포 (Vercel)
+## 배포 (GitHub Pages)
 
-1. Vercel 에서 이 레포를 Import 합니다. 빌드 설정은 자동으로 잡힙니다.
-2. Environment Variables 에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 를 넣고 배포합니다.
+`main` 브랜치에 올라가면 `.github/workflows/deploy.yml` 이 자동으로 빌드해서 https://yidanee39.github.io/tree/ 에 배포합니다. 처음 한 번만 Settings > Pages > Source 를 **GitHub Actions** 로 지정하세요.
 
 ## 고치고 싶을 때
 
