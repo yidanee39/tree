@@ -29,18 +29,19 @@ Node 20.19 이상이 필요합니다. `git pull` 뒤에 `Failed to resolve impor
 | 그림 (트리 3종, 오너먼트 21종, 눈밭) | `tools/draw.py` (고친 뒤 실행하면 `src/art` 와 오너먼트 자리 `slots.json` 이 새로 만들어짐) |
 | 시간대별 오르골 곡 | `src/lib/music.js`, 소리는 `tools/musicbox.py` 로 직접 합성 |
 | 카톡 미리보기 그림, 파비콘 | `tools/share.py`, 문구는 `index.html` 의 `og:` 태그 |
-| 하단 카피라이트 | `src/components/Footer.jsx` |
 
 트리나 오너먼트 종류를 추가하면 `slots.js` / `Ornament.jsx` 의 이름 목록과 `schema.sql` 의 `style` / `kind` 목록도 함께 고쳐야 합니다.
 
 ## 오너먼트와 편지
 
-- 끌어다 놓은 위치를 그대로 저장합니다. 한 그루에 20개, 다섯 그루까지 모두 100개입니다. 개수를 바꾸려면 `src/lib/slots.js` 와 `schema.sql` 의 `xmas_hang_ornament` 를 함께 고칩니다.
+- 끌어다 놓은 위치를 그대로 저장합니다. 다른 오너먼트와 절반 넘게 겹치면 가장 가까운 빈자리로 비켜 달립니다. 한 그루에 30개, 세 그루까지 모두 90개입니다. 개수를 바꾸려면 `src/lib/slots.js` 와 `schema.sql` 의 `xmas_hang_ornament` 를 함께 고칩니다.
 - 편지를 쓸 때 "크리스마스에 열어보게 하기"를 고르면 그때까지 주인에게 내용을 보내지 않습니다. 날짜는 `schema.sql` 의 `xmas_open_at` 에 있습니다(미리보기 모드는 `src/lib/store.js` 의 `OPEN_AT`).
 
 ## 사용자 구분
 
 로그인 없이 브라우저로 구분합니다. 처음 접속할 때 만든 비밀 ID 를 localStorage(`tree-browser-id`)에 두고, 서버에는 해시만 저장합니다.
+
+내가 만든 트리의 코드와 이름도 localStorage(`tree-mine`)에 두고 첫 화면의 "내 트리 보기"에 씁니다. 주인 확인에는 쓰지 않습니다.
 
 | 누구 | 어떻게 알아보나 | 볼 수 있는 편지 |
 | --- | --- | --- |

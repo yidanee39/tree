@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { isFull, MAX_ORNAMENTS, openPage, PER_TREE } from './slots.js'
+import { freeSpot, isFull, MAX_ORNAMENTS, openPage, PER_TREE } from './slots.js'
 import { browserId } from './browser.js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -12,7 +12,7 @@ const MESSAGES = {
   not_found: '이 코드로 만든 트리가 없어요.',
   wrong_password: '비밀번호가 달라요. 다시 확인해 주세요.',
   locked: '비밀번호를 여러 번 틀려서 잠겼어요. 10분 뒤에 다시 시도해 주세요.',
-  tree_full: '트리 다섯 그루가 모두 찼어요. 더 달 자리가 없어요.',
+  tree_full: '트리 세 그루가 모두 찼어요. 더 달 자리가 없어요.',
 }
 export const messageOf = (e) =>
   MESSAGES[e?.message] ?? '연결이 원활하지 않아요. 인터넷을 확인하고 다시 시도해 주세요.'
@@ -99,6 +99,7 @@ function demoStore() {
       const taken = new Set(t.ornaments.map((o) => o.slot))
       let slot = page * PER_TREE
       while (taken.has(slot) && slot < MAX_ORNAMENTS) slot++
+      ;({ x, y } = freeSpot(t.style, t.ornaments, page, { x, y }))
       const o = { id: `${Date.now()}-${slot}`, slot, x, y, kind, nickname, sealed }
       t.ornaments.push({ ...o, letter, writer: browserId() })
       save()
