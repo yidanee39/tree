@@ -27,7 +27,7 @@ Node 20.19 이상이 필요합니다. `git pull` 뒤에 `Failed to resolve impor
 | --- | --- |
 | 시간대 구간 (한국 시간 기준) | `src/lib/time.js` |
 | 시간대별 종이 색과 글자색 | `src/styles.css` 의 `[data-period]` |
-| 그림 (트리 3종, 오너먼트 10종, 눈밭) | `tools/draw.py` (고친 뒤 실행하면 `src/art` 와 오너먼트 자리 `slots.json` 이 새로 만들어짐) |
+| 그림 (트리 3종, 오너먼트 20종, 눈밭) | `tools/draw.py` (고친 뒤 실행하면 `src/art` 와 오너먼트 자리 `slots.json` 이 새로 만들어짐) |
 | 하단 카피라이트 | `src/components/Footer.jsx` |
 
 트리나 오너먼트 종류를 추가하면 `slots.js` / `Ornament.jsx` 의 이름 목록과 `schema.sql` 의 `style` / `kind` 목록도 함께 고쳐야 합니다.

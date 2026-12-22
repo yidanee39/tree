@@ -23,14 +23,20 @@ create table if not exists public.xmas_ornaments (
   id         uuid primary key default gen_random_uuid(),
   tree_id    uuid not null references public.xmas_trees(id) on delete cascade,
   slot       int  not null check (slot between 0 and 999),
-  kind       text not null check (kind in (
-    'bauble','star','snowman','gingerbread','candycane',
-    'stocking','bell','gift','reindeer','mitten')),
+  kind       text not null,
   nickname   text not null check (char_length(nickname) between 1 and 10),
   letter     text not null check (char_length(letter) between 1 and 200),
   created_at timestamptz not null default now(),
   unique (tree_id, slot)
 );
+
+-- 오너먼트 모양 20종 (종류를 늘릴 때는 이 목록에 추가하고 파일 전체를 다시 실행)
+alter table public.xmas_ornaments drop constraint if exists xmas_ornaments_kind_check;
+alter table public.xmas_ornaments add constraint xmas_ornaments_kind_check check (kind in (
+  'bauble','star','snowman','gingerbread','candycane',
+  'stocking','bell','gift','reindeer','mitten',
+  'snowflake','santahat','wreath','candle','heart',
+  'bird','house','cocoa','tangerine','fishbread'));
 
 alter table public.xmas_trees     enable row level security;
 alter table public.xmas_ornaments enable row level security;
