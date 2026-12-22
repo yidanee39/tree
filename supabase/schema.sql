@@ -36,6 +36,13 @@ create table if not exists public.xmas_ornaments (
 -- 편지를 쓴 브라우저
 alter table public.xmas_ornaments add column if not exists writer_hash text;
 
+-- 끌어다 놓은 자리 (트리 그림 안에서 %). 비어 있으면 slot 번호의 정해진 자리를 씁니다
+alter table public.xmas_ornaments add column if not exists x real check (x between 0 and 100);
+alter table public.xmas_ornaments add column if not exists y real check (y between 0 and 100);
+
+-- 쓴 사람이 "12월 25일에 열기"를 골랐는지
+alter table public.xmas_ornaments add column if not exists sealed boolean not null default false;
+
 -- 트리 주인으로 확인된 브라우저 (만든 브라우저 + 비밀번호를 맞힌 브라우저)
 create table if not exists public.xmas_tree_owners (
   tree_id      uuid not null references public.xmas_trees(id) on delete cascade,
@@ -62,6 +69,7 @@ drop function if exists public.xmas_create_tree(text, text, text);
 drop function if exists public.xmas_create_tree(text, text, text, text);
 drop function if exists public.xmas_get_tree(text);
 drop function if exists public.xmas_hang_ornament(text, int, text, text, text);
+drop function if exists public.xmas_hang_ornament(text, int, text, text, text, text);
 drop function if exists public.xmas_read_letters(text, text);
 
 -- 브라우저 ID 를 해시로 바꾸기 (외부에서는 부를 수 없음)
@@ -73,6 +81,12 @@ begin
   end if;
   return encode(extensions.digest(p_browser, 'sha256'), 'hex');
 end $$;
+
+-- "12월 25일에 열기"를 고른 편지가 주인에게 열리는 때 (한국 시간)
+create or replace function public.xmas_open_at()
+returns timestamptz language sql immutable set search_path = '' as $$
+  select timestamptz '2026-12-25 00:00:00+09'
+$$;
 
 -- 1) 트리 만들기: 만든 브라우저를 주인으로 기억합니다
 create or replace function public.xmas_create_tree(
@@ -97,7 +111,8 @@ begin
   values (v_tree, public.xmas_browser_hash(p_browser));
 end $$;
 
--- 2) 트리 보기: 편지 내용은 주인과 쓴 브라우저에게만 담아 보냅니다
+-- 2) 트리 보기: 편지 내용은 쓴 브라우저에게, 그리고 주인에게 담아 보냅니다.
+--    쓴 사람이 봉해 둔 편지는 열리는 때가 지나야 주인에게 보입니다
 create or replace function public.xmas_get_tree(p_code text, p_browser text)
 returns json language plpgsql stable security definer set search_path = '' as $$
 declare t public.xmas_trees; v_me text := public.xmas_browser_hash(p_browser); v_owner boolean;
@@ -109,36 +124,39 @@ begin
     'name', t.name,
     'style', t.style,
     'owner', v_owner,
+    'openAt', public.xmas_open_at(),
     'ornaments', coalesce((
       select json_agg(json_build_object(
-        'id', o.id, 'slot', o.slot, 'kind', o.kind, 'nickname', o.nickname,
+        'id', o.id, 'slot', o.slot, 'x', o.x, 'y', o.y, 'kind', o.kind, 'nickname', o.nickname,
         'mine', o.writer_hash is not distinct from v_me,
-        'letter', case when v_owner or o.writer_hash = v_me then o.letter end) order by o.slot)
+        'sealed', o.sealed and now() < public.xmas_open_at(),
+        'letter', case when o.writer_hash = v_me or (v_owner and (not o.sealed or now() >= public.xmas_open_at())) then o.letter end) order by o.slot)
       from public.xmas_ornaments o where o.tree_id = t.id), '[]'::json));
 end $$;
 
--- 3) 오너먼트 달기: 트리 하나에 100개까지 (고른 자리가 그 사이 찼으면 빈자리로 옮겨 답니다)
+-- 3) 오너먼트 달기: 한 그루에 20개, 다섯 그루까지 100개. 고른 그루가 그 사이 찼으면 빈 그루에 답니다
 create or replace function public.xmas_hang_ornament(
-  p_code text, p_slot int, p_kind text, p_nickname text, p_letter text, p_browser text)
+  p_code text, p_page int, p_x real, p_y real, p_kind text, p_nickname text, p_letter text,
+  p_sealed boolean, p_browser text)
 returns json language plpgsql security definer set search_path = '' as $$
-declare v_tree uuid; v_slot int := p_slot; v_id uuid;
+declare v_tree uuid; v_slot int; v_id uuid;
 begin
   select id into v_tree from public.xmas_trees where code = p_code for update;
   if not found then raise exception 'not_found'; end if;
 
-  if v_slot is null or v_slot not between 0 and 99
-     or exists (select 1 from public.xmas_ornaments where tree_id = v_tree and slot = v_slot) then
-    select min(s) into v_slot from generate_series(0, 99) s
-    where not exists (select 1 from public.xmas_ornaments o where o.tree_id = v_tree and o.slot = s);
-    if v_slot is null then raise exception 'tree_full'; end if;
-  end if;
+  select s into v_slot from generate_series(0, 99) s
+  where not exists (select 1 from public.xmas_ornaments o where o.tree_id = v_tree and o.slot = s)
+  order by (s / 20 = p_page) desc, s limit 1;
+  if v_slot is null then raise exception 'tree_full'; end if;
 
-  insert into public.xmas_ornaments (tree_id, slot, kind, nickname, letter, writer_hash)
-  values (v_tree, v_slot, p_kind, trim(p_nickname), trim(p_letter), public.xmas_browser_hash(p_browser))
+  insert into public.xmas_ornaments (tree_id, slot, x, y, kind, nickname, letter, sealed, writer_hash)
+  values (v_tree, v_slot, p_x, p_y, p_kind, trim(p_nickname), trim(p_letter),
+    coalesce(p_sealed, false), public.xmas_browser_hash(p_browser))
   returning id into v_id;
 
-  return json_build_object('id', v_id, 'slot', v_slot, 'kind', p_kind,
-    'nickname', trim(p_nickname), 'mine', true, 'letter', trim(p_letter));
+  return json_build_object('id', v_id, 'slot', v_slot, 'x', p_x, 'y', p_y, 'kind', p_kind,
+    'nickname', trim(p_nickname), 'mine', true,
+    'sealed', coalesce(p_sealed, false) and now() < public.xmas_open_at(), 'letter', trim(p_letter));
 end $$;
 
 -- 4) 다른 기기에서 비밀번호로 주인 확인하기: 맞으면 그 브라우저도 주인으로 기억합니다 (10번 틀리면 10분 잠금)
@@ -164,12 +182,12 @@ begin
   return json_build_object('ok', true);
 end $$;
 
-revoke execute on function public.xmas_browser_hash(text) from public, anon, authenticated;
+revoke execute on function public.xmas_browser_hash(text), public.xmas_open_at() from public, anon, authenticated;
 revoke execute on function
   public.xmas_create_tree(text, text, text, text, text), public.xmas_get_tree(text, text),
-  public.xmas_hang_ornament(text, int, text, text, text, text), public.xmas_claim_tree(text, text, text)
+  public.xmas_hang_ornament(text, int, real, real, text, text, text, boolean, text), public.xmas_claim_tree(text, text, text)
 from public;
 grant execute on function
   public.xmas_create_tree(text, text, text, text, text), public.xmas_get_tree(text, text),
-  public.xmas_hang_ornament(text, int, text, text, text, text), public.xmas_claim_tree(text, text, text)
+  public.xmas_hang_ornament(text, int, real, real, text, text, text, boolean, text), public.xmas_claim_tree(text, text, text)
 to anon, authenticated;

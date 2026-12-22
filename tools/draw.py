@@ -202,6 +202,24 @@ def snow(p):
     s.line(Q,34,c,.98,jit=1.5)
     yy,xx=np.mgrid[0:h,0:w].astype(np.float32); s.a=np.maximum(s.a,np.clip((yy-100-13*np.sin(xx/210+1))/50,0,1))  # 아래쪽 틈은 불투명하게
     t=np.clip((yy-h+160)/150,0,1)[...,None]; s.c=s.c*(1-t)+hexc(c)*t; s.save('snow-'+p,q=68)
+def glow(k,cols,n):
+    # 노을: 지평선에 가까울수록 촘촘해지는 가로 획
+    w,h=1600,640; s=Sheet(PALETTE[k]['bg'],int(k)+40,1,w,h)
+    for _ in range(n):
+        t=s.r.beta(1.15,2.6); y=h-20-t*(h-60); x=s.r.uniform(-60,w+20); l=s.r.uniform(110,360)*(1.1-t*.6); c=cols[min(len(cols)-1,int(np.clip(t*1.5+s.r.normal(0,.13),0,.99)*len(cols)))]
+        s.line([(x,y),(x+l*.35,y-s.r.uniform(2,9)),(x+l*.7,y+s.r.uniform(-4,5)),(x+l,y-s.r.uniform(0,8))],s.r.uniform(13,24),c,.80-t*.22,jit=1.0)
+    s.save('glow-'+k,q=74)
+def heaven():
+    for n,c,seed in (('sun','#f7cd62',6),):
+        s=Sheet('#efdca6',seed,1,220,220); s.fill(circ(110,110,74),c,17,.66,ang=-.6,p=.98,passes=2,over=2.5); s.line(circ(110,110,77,n=14,ext=.5),7,c,.9,jit=1.6); s.save(n,q=84)
+    s=Sheet('#26314f',5,1,220,220); s.fill(circ(104,112,78),'#f6e6b4',9,.6,ang=.8,p=.98,passes=2,over=1); yy,xx=np.mgrid[0:220,0:220]; s.a*=np.clip((np.hypot(xx-123,yy-102)-73+fld(2.2,s.r,220,220)*1.4)/3,0,1).astype(np.float32); s.save('moon',q=84)
+    s=Sheet('#26314f',9,1,1600,900)
+    for _ in range(74):
+        x,y=s.r.uniform(10,1590),900*s.r.beta(1,1.5)*.86; r=s.r.uniform(3.5,13)
+        if r>9: [s.line([(x-a,y-b),(x+a,y+b)],4.6,'#f3e3b4',.95,jit=.3) for a,b in ((r,0),(0,r),(r*.6,r*.6))]
+        else: s.line([(x,y),(x+2,y+1)],min(r,7),'#efe4c6',.95,jit=.3)
+    s.save('stars',q=74)
+    glow('06',['#e79a86','#d98a9a','#a97fa6'],150); glow('08',['#f2a04e','#f0856a','#f3b9a4','#f6d29a'],210); glow('16',['#d8512f','#e9793f','#f0b04e','#d77a72'],270); glow('18',['#e8703f','#d95a5c','#a8567a'],200)
 if __name__=='__main__':
     S={}
     for name,fn in dict(line=A,fill=B,branch=C).items():
@@ -211,11 +229,11 @@ if __name__=='__main__':
     (ROOT/'lib/slots.json').write_text(json.dumps(S))
     for k in 'bauble star snowman ginger cane mitten bell gift'.split()+['stocking','reindeer']+'snowflake santahat wreath candle heart bird house cocoa tangerine fishbread'.split():
         for d in (0,1): s=Sheet(INK[d],11,d,160,160); orn(s,k,80,8,1.5); s.save('o-'+NAMES.get(k,k)+'-dark'*d,q=86)
+    heaven()
     for p in PALETTE: snow(p)
     s=Sheet('#26314f',5,1,200,200)
     for k in range(2): s.line([(100+(86+3*math.sin(3*a+k))*math.cos(a+k*2),100+(86+3*math.cos(2*a))*math.sin(a+k*2)) for a in np.linspace(0,6.7,24)],6,RED,.95)
     s.save('ring')
-    for d,c in ((0,'#26343b'),(1,'#f3efe2')): s=Sheet(INK[d],6,d,90,90); s.line([(45+28*math.cos(a),45+28*math.sin(a)) for a in np.linspace(0,6.8,14)],6,c,1); s.save('spot'+'-dark'*d)
     s=Sheet('#26314f',8,1,40,40); s.line([(16,20),(23,19)],17,'#ffffff',1.0); s.save('flake')
     r=np.random.default_rng(3); n=fld(1.0,r,400,400); a=(np.clip(np.abs(n)*6,0,22)).astype(np.uint8); v=np.where(n>0,255,0).astype(np.uint8)
     Image.fromarray(np.dstack([v,v,v,a])).save(ART/'paper.webp',quality=60)

@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { firstFree } from './slots.js'
+import { isFull, MAX_ORNAMENTS, openPage, PER_TREE } from './slots.js'
 import { browserId } from './browser.js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -32,9 +32,9 @@ function supabaseStore() {
     createTree: ({ code, style, name, password }) =>
       call('xmas_create_tree', { p_code: code, p_style: style, p_name: name, p_password: password }),
     getTree: (code) => call('xmas_get_tree', { p_code: code }),
-    hang: ({ code, slot, kind, nickname, letter }) =>
+    hang: ({ code, page, x, y, kind, nickname, letter, sealed }) =>
       call('xmas_hang_ornament', {
-        p_code: code, p_slot: slot, p_kind: kind, p_nickname: nickname, p_letter: letter,
+        p_code: code, p_page: page, p_x: x, p_y: y, p_kind: kind, p_nickname: nickname, p_letter: letter, p_sealed: sealed,
       }),
     claim: async (code, password) => {
       const r = await call('xmas_claim_tree', { p_code: code, p_password: password })
@@ -45,7 +45,8 @@ function supabaseStore() {
 
 /* ---------- 데모: 이 브라우저의 localStorage 에만 저장 ---------- */
 function demoStore() {
-  const KEY = 'tree-demo-v3'
+  const OPEN_AT = '2026-12-25T00:00:00+09:00' // schema.sql 의 xmas_open_at 과 같은 값
+  const KEY = 'tree-demo-v4'
   const sample = {
     sample: {
       name: '다니', style: 'branch', password: 'santa1', owners: [],
@@ -57,7 +58,7 @@ function demoStore() {
         ['snowman', '하린', '첫눈 오던 날 기억나? 또 눈사람 만들자.'],
         ['candycane', '도윤', '달콤한 연말 보내!'],
         ['star', '서연', '네가 제일 반짝여.'],
-      ].map(([kind, nickname, letter], i) => ({ id: 's' + i, slot: i, kind, nickname, letter, writer: '' })),
+      ].map(([kind, nickname, letter], i) => ({ id: 's' + i, slot: i, kind, nickname, letter, writer: '', sealed: i === 2 })),
     },
   }
   let mem = null
@@ -86,16 +87,19 @@ function demoStore() {
       const owner = t.owners.includes(browserId())
       const ornaments = t.ornaments.map(({ letter, writer, ...o }) => {
         const mine = writer === browserId()
-        return { ...o, mine, letter: owner || mine ? letter : null }
+        const sealed = Boolean(o.sealed) && Date.now() < Date.parse(OPEN_AT)
+        return { ...o, mine, sealed, letter: mine || (owner && !sealed) ? letter : null }
       })
-      return { name: t.name, style: t.style, owner, ornaments }
+      return { name: t.name, style: t.style, owner, openAt: OPEN_AT, ornaments }
     },
-    async hang({ code, slot, kind, nickname, letter }) {
+    async hang({ code, page, x, y, kind, nickname, letter, sealed }) {
       const t = find(code)
+      if (isFull(t.ornaments, page)) page = openPage(t.ornaments)
+      if (page === null) throw new Error('tree_full')
       const taken = new Set(t.ornaments.map((o) => o.slot))
-      if (taken.has(slot)) slot = firstFree(taken)
-      if (slot === null) throw new Error('tree_full')
-      const o = { id: `${Date.now()}-${slot}`, slot, kind, nickname }
+      let slot = page * PER_TREE
+      while (taken.has(slot) && slot < MAX_ORNAMENTS) slot++
+      const o = { id: `${Date.now()}-${slot}`, slot, x, y, kind, nickname, sealed }
       t.ornaments.push({ ...o, letter, writer: browserId() })
       save()
       return { ...o, mine: true, letter }

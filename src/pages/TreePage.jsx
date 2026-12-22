@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import OwnerActions from '../components/OwnerActions.jsx'
 import Footer, { WHISPER } from '../components/Footer.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
-import { firstFree, PER_TREE } from '../lib/slots.js'
+import { isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
+import { koreanTime } from '../lib/time.js'
+import { useDrag, useSwipe } from '../lib/gesture.js'
 import { messageOf, store } from '../lib/store.js'
 
 const LETTER_MAX = 200
@@ -18,9 +20,9 @@ export default function TreePage({ code }) {
   const mode = step ?? (owner ? 'owner' : 'name')
   const [page, setPage] = useState(0)
   const [nickname, setNickname] = useState('')
-  const [kind, setKind] = useState(KINDS[0])
-  const [slot, setSlot] = useState(0)
+  const [draft, setDraft] = useState(null) // 아직 편지를 안 쓴 내 오너먼트 { kind, page, x, y }
   const [letter, setLetter] = useState('')
+  const [sealed, setSealed] = useState(false) // 12월 25일에 열기
   const [password, setPassword] = useState('')
   const [opened, setOpened] = useState(null)
   const [justHung, setJustHung] = useState(null)
@@ -44,12 +46,34 @@ export default function TreePage({ code }) {
   }, [load])
 
   const ornaments = useMemo(() => [...(tree?.ornaments ?? [])].sort((a, b) => a.slot - b.slot), [tree])
-  const taken = useMemo(() => new Set(ornaments.map((o) => o.slot)), [ornaments])
   const choosing = mode === 'pick' || mode === 'write'
-  const lastSlot = Math.max(choosing ? firstFree(taken) ?? 0 : 0, choosing ? slot : 0, ...ornaments.map((o) => o.slot))
-  const pages = Math.floor(lastSlot / PER_TREE) + 1
+  const used = ornaments.length ? Math.max(...ornaments.map(pageOf)) + 1 : 1
+  // 달 때 지금 있는 그루가 다 찼으면 빈 그루를 하나 더 보여 줍니다.
+  const allFull = Array.from({ length: used }, (_, p) => p).every((p) => isFull(ornaments, p))
+  const pages = choosing && allFull && used < MAX_ORNAMENTS / PER_TREE ? used + 1 : used
 
   const show = (m) => { setStep(m); setError('') }
+
+  const opensLater = tree && Date.now() < Date.parse(tree.openAt)
+  useEffect(() => {
+    if (!tree?.owner) return
+    const wait = Date.parse(tree.openAt) - Date.now()
+    if (wait <= 0 || wait > 86400_000 * 20) return
+    const t = setTimeout(load, wait + 1000) // 열리는 순간 편지를 받아 옵니다
+    return () => clearTimeout(t)
+  }, [tree, load])
+
+  const treeRef = useRef(null)
+  const put = (next) => {
+    if (isFull(ornaments, page)) return setError('이 그루는 다 찼어요. 다른 그루로 넘겨서 달아 주세요.')
+    setError('')
+    setDraft({ ...next, page })
+  }
+  const drag = useDrag({ treeRef, draft, put, setDraft })
+  const swipe = useSwipe((d) => setPage((p) => Math.min(pages - 1, Math.max(0, p + d))))
+  // 끌지 않고 누르기만 하면 비어 보이는 자리에 대신 달아 줍니다.
+  const choose = (kind) =>
+    draft?.page === page ? put({ ...draft, kind }) : put({ kind, ...roomiest(tree.style, ornaments, page) })
 
   if (!tree) {
     const missing = loadError?.message === 'not_found'
@@ -73,10 +97,10 @@ export default function TreePage({ code }) {
   const startPick = (e) => {
     e.preventDefault()
     if (!nickname.trim()) return setError('닉네임을 적어 주세요.')
-    const free = firstFree(taken)
-    if (free === null) return setError(messageOf({ message: 'tree_full' }))
-    setSlot(free)
-    setPage(Math.floor(free / PER_TREE))
+    const p = openPage(ornaments)
+    if (p === null) return setError(messageOf({ message: 'tree_full' }))
+    setDraft(null)
+    setPage(p)
     show('pick')
   }
 
@@ -86,11 +110,13 @@ export default function TreePage({ code }) {
     setBusy(true)
     setError('')
     try {
-      const o = await store.hang({ code, slot, kind, nickname: nickname.trim(), letter: letter.trim() })
+      const o = await store.hang({ code, ...draft, nickname: nickname.trim(), letter: letter.trim(), sealed: opensLater && sealed })
       setTree((t) => ({ ...t, ornaments: [...t.ornaments.filter((x) => x.id !== o.id), o] }))
-      setPage(Math.floor(o.slot / PER_TREE))
+      setPage(pageOf(o))
       setJustHung(o.id)
       setLetter('')
+      setDraft(null)
+      setSealed(false)
       show('done')
     } catch (err) {
       setError(messageOf(err))
@@ -113,12 +139,13 @@ export default function TreePage({ code }) {
     setBusy(false)
   }
 
+  const waiting = ornaments.filter((o) => o.sealed && !o.letter).length
   const current = opened && ornaments.find((o) => o.id === opened.id)
   const text = current?.letter
 
   const open = (o) => {
     setOpened(o)
-    setPage(Math.floor(o.slot / PER_TREE))
+    setPage(pageOf(o))
     show('view')
   }
   const move = (d) => {
@@ -133,21 +160,24 @@ export default function TreePage({ code }) {
         <p>{ornaments.length ? `오너먼트 ${ornaments.length}개` : '첫 오너먼트를 기다리고 있어요'}</p>
       </header>
 
-      <section className="stage">
+      <section className={drag.held ? 'stage is-dragging' : 'stage'} {...swipe}>
         <Tree
+          ref={treeRef}
           style={tree.style}
           ornaments={ornaments}
           page={page}
           activeId={mode === 'view' ? opened?.id : null}
           justHung={justHung}
-          onOpen={open}
-          choosing={choosing ? { slot, kind } : null}
-          onChoose={setSlot}
+          onOpen={choosing ? null : open}
+          draft={choosing && (drag.held || draft?.page === page) ? draft : null}
+          drag={drag}
         />
         {pages > 1 && (
           <nav className="pager" aria-label="트리 넘기기">
             <button disabled={page === 0} onClick={() => setPage(page - 1)} aria-label="이전 트리">‹</button>
-            <span>{page + 1} / {pages}</span>
+            <span className="dots" role="img" aria-label={`${pages}그루 중 ${page + 1}번째`}>
+              {Array.from({ length: pages }, (_, p) => <i key={p} data-on={p === page} />)}
+            </span>
             <button disabled={page >= pages - 1} onClick={() => setPage(page + 1)} aria-label="다음 트리">›</button>
           </nav>
         )}
@@ -171,17 +201,22 @@ export default function TreePage({ code }) {
 
           {mode === 'pick' && (
             <>
-              <p>오너먼트를 고르고, 트리에서 달고 싶은 자리를 눌러 보세요.</p>
+              <p>마음에 드는 오너먼트를 트리로 끌어다 놓으세요.</p>
               <div className="kinds" role="radiogroup" aria-label="오너먼트 모양">
                 {KINDS.map((k) => (
-                  <button key={k} role="radio" aria-checked={k === kind} onClick={() => setKind(k)}>
+                  <button key={k} role="radio" aria-checked={k === draft?.kind} onClick={() => { if (!drag.moved.current) choose(k); drag.moved.current = false }} onPointerDown={(e) => drag.start(e, k)}>
                     <Ornament kind={k} /><span>{ORNAMENTS[k]}</span>
                   </button>
                 ))}
               </div>
+              {error && <p className="error" role="alert">{error}</p>}
               <div className="row">
                 <button className="btn quiet" onClick={() => show('name')}>뒤로</button>
-                <button className="btn" onClick={() => show('write')}>편지 쓰기</button>
+                <button className="btn" onClick={() => {
+                  if (!draft) return setError('오너먼트를 먼저 트리에 달아 주세요.')
+                  setPage(draft.page)
+                  show('write')
+                }}>편지 쓰기</button>
               </div>
             </>
           )}
@@ -192,6 +227,14 @@ export default function TreePage({ code }) {
                 <textarea autoFocus rows={4} value={letter} maxLength={LETTER_MAX} onChange={(e) => setLetter(e.target.value)} placeholder="메리 크리스마스!" />
               </label>
               <small className="hint"><span>{tree.name}님과 나만 읽을 수 있어요</span><span>{letter.length}/{LETTER_MAX}</span></small>
+              {opensLater && (
+                <label className="check">
+                  <input type="checkbox" checked={sealed} onChange={(e) => setSealed(e.target.checked)} />
+                  <span>{koreanTime(tree.openAt)}에 열리게 하기
+                    <small>{sealed ? `${tree.name}님은 그때부터 읽을 수 있어요` : '체크하지 않으면 바로 읽을 수 있어요'}</small>
+                  </span>
+                </label>
+              )}
               {error && <p className="error" role="alert">{error}</p>}
               <div className="row">
                 <button type="button" className="btn quiet" onClick={() => show('pick')}>뒤로</button>
@@ -213,8 +256,8 @@ export default function TreePage({ code }) {
               <h2>{opened.nickname}님의 {ORNAMENTS[opened.kind]}</h2>
               {text
                 ? <p className="hand">{text}</p>
-                : <p>편지는 {tree.name}님과 쓴 사람만 읽을 수 있어요.</p>}
-              {current?.mine && <small>내가 쓴 편지예요.</small>}
+                : <p>{owner && current?.sealed ? `이 편지는 ${koreanTime(tree.openAt)}에 열려요.` : `편지는 ${tree.name}님과 쓴 사람만 읽을 수 있어요.`}</p>}
+              {current?.mine && <small>내가 쓴 편지예요.{current.sealed && ` ${tree.name}님에게는 ${koreanTime(tree.openAt)}에 열려요.`}</small>}
               <div className="row">
                 {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(-1)}>이전</button>}
                 <button className="btn" onClick={() => show(null)}>
@@ -242,7 +285,7 @@ export default function TreePage({ code }) {
           {mode === 'owner' && (
             <>
               <p>{ornaments.length
-                ? `편지 ${ornaments.length}통이 도착했어요. 오너먼트를 누르면 편지가 열려요.`
+                ? `편지 ${ornaments.length}통이 도착했어요. ${waiting ? `그중 ${waiting}통은 ${koreanTime(tree.openAt)}에 열려요.` : '오너먼트를 누르면 편지가 열려요.'}`
                 : '트리가 섰어요. 친구들에게 공유하면 오너먼트가 하나씩 달려요.'}</p>
               <OwnerActions tree={tree} code={code} page={page} />
               <div className="links">

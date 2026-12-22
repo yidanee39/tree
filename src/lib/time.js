@@ -27,3 +27,10 @@ export function usePeriod() {
 // 지금 화면에 적용된 시간대. 어두운 종이에는 밝은 크레용 그림을 씁니다.
 export const PeriodContext = createContext('12')
 export const useDark = () => PALETTE[useContext(PeriodContext)].dark
+
+// "12월 25일 0시" 처럼 한국 시간으로 읽기
+export function koreanTime(iso) {
+  const d = new Date(new Date(iso).getTime() + 9 * 3600_000)
+  const min = d.getUTCMinutes()
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${d.getUTCHours()}시${min ? ` ${min}분` : ''}`
+}
