@@ -22,16 +22,20 @@ def flat(sheet):
     a = sheet.a[..., None]; rgb = np.where(a > .01, (sheet.c - (1 - a) * sheet.paper) / np.maximum(a, .01), 0)
     return Image.fromarray((np.clip(np.concatenate([rgb, a], -1), 0, 1) * 255 + .5).astype(np.uint8))
 
+OG = '08'  # 해돋이 (palette.json 의 시간대)
+HANG = [('bauble', 448, 508), ('snowman', 325, 585), ('sweetpotato', 480, 640), ('fishbread', 285, 705), ('mitten', 545, 745),
+        ('heart', 440, 778), ('ginger', 335, 822), ('cane', 208, 812), ('gift', 622, 838)]
 def og():
-    im = paper('#26314f', 1200, 630)
-    st = Image.open(D.ART / 'stars.webp').crop((400, 60, 1600, 690)); im.paste(st, (0, 0), st)
-    m = Image.open(D.ART / 'moon.webp').resize((170, 170)); im.paste(m, (190, 90), m)
-    s = D.Sheet('#26314f', 65, 1, 1200, 630); z = Zoom(s, 1.46, 600 - 396 * 1.46, 96 - 352 * 1.46)
-    D.A(z)
-    for k, x, y in (('bauble', 385, 528), ('star', 330, 622), ('mitten', 482, 622)): D.orn(z, k, x, y, .98)
+    c = D.PALETTE[OG]; im = paper(c['bg'], 1200, 630)
+    g = Image.open(D.ART / (c['sky'] + '.webp')).convert('RGBA'); g = g.resize((int(g.width * 1.5), int(g.height * 1.5)), Image.LANCZOS)
+    im.paste(g, ((1200 - g.width) // 2, 660 - g.height), g)
+    m = Image.open(D.ART / (c['body'] + '.webp')).convert('RGBA').resize((250, 250)); im.paste(m, (130, 400), m)
+    s = D.Sheet(c['bg'], 13, int(c['dark']), 1200, 630); z = Zoom(s, .93, 600 - 392 * .93, 78 - 352 * .93)
+    D.C(z)
+    for k, x, y in HANG: D.orn(z, k, x, y, 1.22)
     t = flat(s); im.paste(t, (0, 0), t)
-    for _ in range(26):
-        f = Image.open(D.ART / 'flake.webp').resize((int(s.r.uniform(9, 20)),) * 2); im.paste(f, (int(s.r.uniform(0, 1180)), int(s.r.uniform(0, 610))), f)
+    for _ in range(30):
+        f = Image.open(D.ART / 'flake.webp').resize((int(s.r.uniform(8, 18)),) * 2); im.paste(f, (int(s.r.uniform(0, 1180)), int(s.r.uniform(0, 610))), f)
     im.save(PUB / 'og.jpg', quality=88)
 
 def icon():
