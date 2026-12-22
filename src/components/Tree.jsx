@@ -5,13 +5,12 @@ import { useDark } from '../lib/time.js'
 
 const at = ([x, y]) => ({ left: x + '%', top: y + '%' })
 
-export default function Tree({ ref, style = 'line', ornaments, page = 0, justHung, onOpen, onStar, draft, drag }) {
+export default function Tree({ ref, style = 'line', ornaments, page = 0, justHung, onOpen, draft, drag }) {
   const dark = useDark()
   return (
     <div className="tree" ref={ref}>
       <img className="tree-art" src={art(`tree-${style}${dark ? '-dark' : ''}`)} alt="" draggable="false" />
 
-      {onStar && <button className="star" onClick={onStar} aria-label="크리스마스 장면 다시 보기" />}
       {ornaments.filter((o) => pageOf(o) === page).map((o) => {
         const Tag = onOpen ? 'button' : 'span'
         return (

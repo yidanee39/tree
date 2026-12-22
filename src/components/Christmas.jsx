@@ -6,12 +6,13 @@ import { pageOf, placeOf, slotsOf } from '../lib/slots.js'
 import { PeriodContext } from '../lib/time.js'
 
 const LENGTH = 4600 // 불이 다 켜지고 버튼이 나올 때까지(ms)
-const WORDS = [['merry-1', 2, 2.5], ['merry-2', 5, 2.95]] // 그림, 글자 수, 쓰기 시작하는 때(초)
+// 폭죽 [그림, 가로 %, 세로 %, 너비 %, 터지는 때(초)]: 하늘 양옆에서 번갈아 되풀이해서 터집니다
+const BURSTS = [[1, 10, 30, 46, 1.9], [2, 90, 22, 42, 2.9], [0, 84, 62, 34, 4.1], [1, 14, 68, 30, 5]]
 const wait = (y) => ({ '--wait': `${(0.9 + (y / 85) * 1.6).toFixed(2)}s` }) // 위에서부터 켜집니다
 const at = ([x, y]) => ({ left: x + '%', top: y + '%' })
 
 // 불 꺼진 트리에 별부터 차례로 불이 켜지고, 크레용으로 "메리 크리스마스"를 씁니다.
-export default function Christmas({ style, ornaments, line, button, onGo, onClose }) {
+export default function Christmas({ style, ornaments, page = 0, line, button, onGo, also, onAlso, onClose }) {
   const dialog = useRef(null)
   const started = useRef(0)
   const [skip, setSkip] = useState(false)
@@ -24,8 +25,9 @@ export default function Christmas({ style, ornaments, line, button, onGo, onClos
   // 켜지는 동안 누르면 끝 장면으로, 다 켜진 뒤에 누르면 닫힙니다.
   const tap = (e) => {
     if (!skip && Date.now() - started.current < LENGTH) return setSkip(true)
-    if (e.target.closest('button')) onGo?.()
+    const pressed = e.target.closest('button')
     dialog.current.close()
+    if (pressed) (pressed.dataset.also ? onAlso : onGo)?.()
   }
 
   return (
@@ -34,22 +36,21 @@ export default function Christmas({ style, ornaments, line, button, onGo, onClos
         <div className="xmas-sky" style={{ backgroundImage: `url(${art('stars')})` }} />
         <Snowfall />
         <h2 id="xmas-title" aria-label="메리 크리스마스">
-          {WORDS.map(([name, n, from]) => (
-            <span key={name} className="merry" aria-hidden="true">
-              {Array.from({ length: n }, (_, i) => (
-                <i key={i} style={{ backgroundImage: `url(${art(name)})`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${(i / (n - 1)) * 100}% 0`, '--wait': `${from + i * 0.2}s` }} />
-              ))}
-            </span>
-          ))}
+          <img src={art('merry-1')} alt="" style={{ '--wait': '2.5s', '--write': '.6s' }} />
+          <img src={art('merry-2')} alt="" style={{ '--wait': '3s', '--write': '1.1s' }} />
         </h2>
         <div className="xmas-stage" aria-hidden="true">
+          {BURSTS.map(([n, x, y, w, t]) => (
+            <img key={t} className="burst" src={art(`burst-${n}`)} alt="" style={{ left: x + '%', top: y + '%', width: `min(${w}cqw, ${w * 8}px)`, '--wait': t + 's' }} />
+          ))}
           <div className="tree">
             <img className="tree-art" src={art(`tree-${style}-dark`)} alt="" />
+            <img className="boom" src={art('burst-0')} alt="" />
             <img className="rays" src={art('rays')} alt="" />
             {slotsOf(style).map(([x, y], i) => <i key={i} className="light" style={{ backgroundImage: `url(${art(`light-${i % 3}`)}), radial-gradient(closest-side, #fbdc8c8c, #fbdc8c00)`, ...at([x, y - 1.5]), ...wait(y) }} />)}
-            {ornaments.filter((o) => pageOf(o) === 0).map((o) => {
+            {ornaments.filter((o) => pageOf(o) === page).map((o) => {
               const p = placeOf(style, o)
-              return <span key={o.id} className="hung" style={{ ...at(p), ...wait(p[1]), '--sway': `${-(o.slot * 1.7) % 6}s` }}><Ornament kind={o.kind} /></span>
+              return <span key={o.id} className={o.mine && onAlso ? 'hung is-mine' : 'hung'} style={{ ...at(p), ...wait(p[1]), '--sway': `${-(o.slot * 1.7) % 6}s` }}><Ornament kind={o.kind} /></span>
             })}
           </div>
         </div>
@@ -57,6 +58,7 @@ export default function Christmas({ style, ornaments, line, button, onGo, onClos
           <div className="xmas-end">
             <p>{line}</p>
             <button className="btn">{button}</button>
+            {also && <button className="link" data-also>{also}</button>}
           </div>
         </div>
       </dialog>

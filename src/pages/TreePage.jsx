@@ -12,7 +12,7 @@ import { koreanTime } from '../lib/time.js'
 import { useDrag, useSwipe } from '../lib/gesture.js'
 import { isChristmas, useChristmas } from '../lib/christmas.js'
 import { useLock } from '../lib/lock.js'
-import { forget, remember } from '../lib/mine.js'
+import { forget, myTrees, remember } from '../lib/mine.js'
 import { messageOf, store } from '../lib/store.js'
 
 const LETTER_MAX = 200
@@ -174,6 +174,23 @@ export default function TreePage({ code }) {
   const turn = mine.indexOf(opened)
   const move = turn >= 0 && mine.length > 1 ? (d) => open(mine[(turn + d + mine.length) % mine.length]) : null
 
+  // 크리스마스 장면에서 친구가 볼 것: 남의 트리여도 내가 단 오너먼트와 내 트리가 주인공이 되게 합니다.
+  const friendScene = () => {
+    const last = mine.at(-1)
+    const own = myTrees()[0]
+    return {
+      style: tree.style,
+      ornaments,
+      page: last ? pageOf(last) : 0,
+      line: last
+        ? `${tree.name}님의 트리에서 내가 단 ${mine.length > 1 ? `오너먼트 ${mine.length}개` : ORNAMENTS[last.kind]}에도 불이 켜졌어요.`
+        : `${tree.name}님의 트리에 불이 켜졌어요.`,
+      button: last ? '트리 보러 가기' : '오너먼트 달고 축하하기',
+      also: own ? '내 트리도 불 켜러 가기' : '나도 트리 세우기',
+      onAlso: () => go(own?.code ?? ''),
+    }
+  }
+
   return (
     <main className="layout" data-step={mode}>
       <header className="top">
@@ -189,7 +206,6 @@ export default function TreePage({ code }) {
           page={page}
           justHung={justHung}
           onOpen={choosing ? null : open}
-          onStar={!choosing && isChristmas() ? relight : null}
           draft={choosing && (drag.held || draft?.page === page) ? draft : null}
           drag={drag}
         />
@@ -298,12 +314,13 @@ export default function TreePage({ code }) {
               </div>
             </>
           )}
+          {!choosing && mode !== 'unlock' && isChristmas() && <button type="button" className="link again" onClick={relight}>🎄 트리에 불 켜지는 장면 다시 보기</button>}
         </div>
         <Maker />
       </section>
       {lit && (owner && ornaments.length
         ? <Christmas style={tree.style} ornaments={ornaments} line={`${tree.name}님에게 온 편지 ${ornaments.length}통이 모두 열렸어요.`} button="편지 읽기" onGo={() => open(ornaments[0])} onClose={unlight} />
-        : <Christmas style={tree.style} ornaments={ornaments} line={`${tree.name}님의 트리에 불이 켜졌어요.`} button="트리 보러 가기" onClose={unlight} />)}
+        : <Christmas {...friendScene()} onClose={unlight} />)}
       {opened && <LetterModal ornament={opened} to={tree.name} owner={owner} onMove={move} onClose={() => setOpenedId(null)} />}
     </main>
   )

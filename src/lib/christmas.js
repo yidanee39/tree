@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 // 12월 25일 하루 동안(한국 시간) 들어온 사람에게 트리에 불이 켜지는 장면을 한 번 보여 줍니다.
 const START = Date.parse('2026-12-25T00:00:00+09:00') // schema.sql 의 xmas_open_at 과 같은 때
 const END = START + 24 * 3600_000
+// 자정에 바로 보여 줄 수 있게 하루 전부터 내 트리를 미리 받아 둡니다.
+export const nearChristmas = () => Date.now() >= START - 24 * 3600_000 && Date.now() < END
 export const isChristmas = () => Date.now() >= START && Date.now() < END
 
 const KEY = 'tree-christmas'
@@ -15,6 +17,7 @@ const remember = (who) => {
 
 // 미리 보기: 주소 끝에 #christmas 를 붙이거나, 미리보기 모드에서 버튼을 누릅니다.
 let preview = location.hash === '#christmas'
+export const isPreview = preview
 const PREVIEW = 'christmas-preview'
 export const previewChristmas = () => dispatchEvent(new Event(PREVIEW))
 

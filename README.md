@@ -13,7 +13,7 @@
 - **오너먼트 달기**: 21종 중 하나를 끌어다 원하는 자리에 놓습니다. 많이 겹치면 가까운 빈자리로 비켜 달립니다. 한 그루에 30개, 세 그루까지 모두 90개입니다.
 - **편지 쓰기**: 편지는 트리 주인과 쓴 사람만 읽을 수 있습니다. 크리스마스에 열리게 잠가 둘 수도 있습니다.
 - **하루를 따라 바뀌는 하늘**: 한국 시간에 맞춰 두 시간마다 해가 뜨고, 노을이 지고, 밤이 내립니다. 시간마다 다른 오르골 캐럴이 흐릅니다(처음에는 무음).
-- **크리스마스 당일**: 25일 0시가 되면 트리에 별부터 차례로 불이 켜지고 편지가 열립니다.
+- **크리스마스 당일**: 25일 0시가 되면 폭죽이 터지고, 별부터 차례로 트리에 불이 켜지고, 편지가 열립니다.
 - **간직하기**: 주인은 꾸민 트리를 이미지로 저장하고 공유할 수 있습니다.
 
 ## 만든 방법
@@ -25,7 +25,7 @@
 | 배포 | GitHub Pages, GitHub Actions |
 | 그림 | Python 으로 크레용 획을 하나하나 그어 만든 그림 (`tools/draw.py`) |
 | 소리 | Python 으로 합성한 오르골 (`tools/musicbox.py`). 곡은 모두 오래된 캐럴입니다 |
-| 글꼴 | IBM Plex Sans KR (SIL Open Font License) |
+| 글꼴 | IBM Plex Sans KR, 크리스마스 글씨는 나눔손글씨 붓 (모두 SIL Open Font License) |
 
 ## 누가 무엇을 볼 수 있나
 
@@ -75,7 +75,7 @@ npm run dev    # 실제 Supabase 에 연결
 | 시간대별 색, 해, 달, 노을 | `src/lib/palette.json` (눈 색을 바꾸면 `tools/draw.py` 도 실행) |
 | 트리, 오너먼트, 눈밭 그림 | `tools/draw.py` (실행하면 `src/art` 와 `src/lib/slots.json` 을 새로 만듦) |
 | 오르골 곡 | `tools/musicbox.py`, 시간대별 순서는 `src/lib/music.js` |
-| 크리스마스 당일 장면 | 글씨와 전구 그림은 `tools/christmas.py`, 날짜는 `src/lib/christmas.js` |
+| 크리스마스 당일 장면 | 글씨, 폭죽, 전구 그림은 `tools/christmas.py`, 날짜는 `src/lib/christmas.js` |
 | 카톡 미리보기 그림, 파비콘 | `tools/share.py`, 문구는 `index.html` 의 `og:` 태그. 그림을 바꾸면 파일 이름도 새로 지어야 카톡에 반영됩니다 |
 | 맨 아래 만든 사람 이름 | `src/components/Maker.jsx` |
 
