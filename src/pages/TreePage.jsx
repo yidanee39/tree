@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import OwnerActions from '../components/OwnerActions.jsx'
+import Maker from '../components/Maker.jsx'
 import LetterModal from '../components/LetterModal.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
@@ -280,6 +281,7 @@ export default function TreePage({ code }) {
             </>
           )}
         </div>
+        <Maker />
       </section>
       {opened && <LetterModal ornament={opened} to={tree.name} owner={owner} onMove={move} onClose={() => setOpenedId(null)} />}
     </main>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Maker from '../components/Maker.jsx'
 import Tree from '../components/Tree.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go, linkOf } from '../lib/router.js'
@@ -123,6 +124,7 @@ export default function Home() {
             </form>
           )}
         </div>
+        <Maker />
       </section>
     </main>
   )
