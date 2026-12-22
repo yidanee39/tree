@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { colorsOf, PERIODS, PeriodContext } from '../lib/time.js'
+import MusicBox from './MusicBox.jsx'
 import { art } from '../lib/art.js'
 
 function Snowfall() {
@@ -69,9 +70,12 @@ function Sky() {
 // 눈밭과 그 뒤의 하늘. 눈밭이 해를 가려서 지평선이 됩니다.
 export function Snow() {
   return (
-    <div className="horizon" aria-hidden="true">
-      <Sky />
-      <Layers className="snow" imageOf={(p) => 'snow-' + p} />
-    </div>
+    <>
+      <div className="horizon" aria-hidden="true">
+        <Sky />
+        <Layers className="snow" imageOf={(p) => 'snow-' + p} />
+      </div>
+      <MusicBox />
+    </>
   )
 }
