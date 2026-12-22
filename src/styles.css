@@ -100,8 +100,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; }
 .ask .link { margin: -10px 0; }
 .mine { display: flex; justify-content: space-between; align-items: center; }
 .mine b { font-weight: 600; }
-.maker { position: relative; z-index: 2; margin-top: 16px; text-align: center; font-size: 13px; color: #414a62; }
-.maker a { display: inline-block; padding: 12px 4px; color: inherit; text-underline-offset: 3px; }
+.maker { position: relative; z-index: 2; margin-top: 28px; text-align: center; font-size: 13px; color: #414a62; }
 .links { display: flex; justify-content: space-between; flex-wrap: wrap; }
 .link { min-height: 44px; border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 

@@ -73,7 +73,7 @@ npm run dev    # 실제 Supabase 에 연결
 | 트리, 오너먼트, 눈밭 그림 | `tools/draw.py` (실행하면 `src/art` 와 `src/lib/slots.json` 을 새로 만듦) |
 | 오르골 곡 | `tools/musicbox.py`, 시간대별 순서는 `src/lib/music.js` |
 | 카톡 미리보기 그림, 파비콘 | `tools/share.py`, 문구는 `index.html` 의 `og:` 태그. 그림을 바꾸면 파일 이름도 새로 지어야 카톡에 반영됩니다 |
-| 맨 아래 만든 사람 링크 | `src/components/Maker.jsx` |
+| 맨 아래 만든 사람 이름 | `src/components/Maker.jsx` |
 
 아래는 두 곳을 함께 고쳐야 합니다.
 
