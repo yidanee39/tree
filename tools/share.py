@@ -1,4 +1,4 @@
-# 카톡 등에 링크를 보냈을 때 나오는 미리보기 그림(og.jpg)과 파비콘을 그립니다. 실행: python tools/share.py
+# 카톡 등에 링크를 보냈을 때 나오는 미리보기 그림(share-day.jpg)과 파비콘을 그립니다. 실행: python tools/share.py
 import pathlib, numpy as np
 from PIL import Image
 import draw as D
@@ -33,7 +33,7 @@ def og():
     t = flat(s); im.paste(t, (0, 0), t)
     for _ in range(70):
         f = Image.open(D.ART / 'flake.webp').resize((int(s.r.uniform(10, 26)),) * 2); im.paste(f, (int(s.r.uniform(0, 1180)), int(s.r.uniform(0, 610))), f)
-    im.save(PUB / 'og.jpg', quality=88)
+    im.crop((0, 30, 1200, 630)).save(PUB / 'share-day.jpg', quality=88)  # 카톡 권장 비율 2:1
 
 def icon():
     s = D.Sheet('#d9d8cc', 12, 1, 512, 512)
