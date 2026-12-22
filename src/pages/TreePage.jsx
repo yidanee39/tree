@@ -230,8 +230,8 @@ export default function TreePage({ code }) {
               {opensLater && (
                 <label className="check">
                   <input type="checkbox" checked={sealed} onChange={(e) => setSealed(e.target.checked)} />
-                  <span>{koreanTime(tree.openAt)}에 열리게 하기
-                    <small>{sealed ? `${tree.name}님은 그때부터 읽을 수 있어요` : '체크하지 않으면 바로 읽을 수 있어요'}</small>
+                  <span>크리스마스에 열어보게 하기
+                    <small>{sealed ? `${tree.name}님은 ${koreanTime(tree.openAt)}부터 읽을 수 있어요` : '체크하지 않으면 바로 읽을 수 있어요'}</small>
                   </span>
                 </label>
               )}
@@ -256,8 +256,8 @@ export default function TreePage({ code }) {
               <h2>{opened.nickname}님의 {ORNAMENTS[opened.kind]}</h2>
               {text
                 ? <p className="hand">{text}</p>
-                : <p>{owner && current?.sealed ? `이 편지는 ${koreanTime(tree.openAt)}에 열려요.` : `편지는 ${tree.name}님과 쓴 사람만 읽을 수 있어요.`}</p>}
-              {current?.mine && <small>내가 쓴 편지예요.{current.sealed && ` ${tree.name}님에게는 ${koreanTime(tree.openAt)}에 열려요.`}</small>}
+                : <p>{owner && current?.sealed ? '크리스마스가 되면 열리는 편지예요.' : `편지는 ${tree.name}님과 쓴 사람만 읽을 수 있어요.`}</p>}
+              {current?.mine && <small>내가 쓴 편지예요.{current.sealed && ` ${tree.name}님에게는 크리스마스에 열려요.`}</small>}
               <div className="row">
                 {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(-1)}>이전</button>}
                 <button className="btn" onClick={() => show(null)}>
@@ -285,7 +285,7 @@ export default function TreePage({ code }) {
           {mode === 'owner' && (
             <>
               <p>{ornaments.length
-                ? `편지 ${ornaments.length}통이 도착했어요. ${waiting ? `그중 ${waiting}통은 ${koreanTime(tree.openAt)}에 열려요.` : '오너먼트를 누르면 편지가 열려요.'}`
+                ? `편지 ${ornaments.length}통이 도착했어요. ${waiting ? `그중 ${waiting}통은 크리스마스에 열려요.` : '오너먼트를 누르면 편지가 열려요.'}`
                 : '트리가 섰어요. 친구들에게 공유하면 오너먼트가 하나씩 달려요.'}</p>
               <OwnerActions tree={tree} code={code} page={page} />
               <div className="links">

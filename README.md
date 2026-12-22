@@ -34,7 +34,7 @@ Node 20.19 이상이 필요합니다. `git pull` 뒤에 `Failed to resolve impor
 ## 오너먼트와 편지
 
 - 끌어다 놓은 위치를 그대로 저장합니다. 한 그루에 20개, 다섯 그루까지 모두 100개입니다. 개수를 바꾸려면 `src/lib/slots.js` 와 `schema.sql` 의 `xmas_hang_ornament` 를 함께 고칩니다.
-- 편지를 쓸 때 "12월 25일 0시에 열리게 하기"를 고르면 그때까지 주인에게 내용을 보내지 않습니다. 날짜는 `schema.sql` 의 `xmas_open_at` 에 있습니다(미리보기 모드는 `src/lib/store.js` 의 `OPEN_AT`).
+- 편지를 쓸 때 "크리스마스에 열어보게 하기"를 고르면 그때까지 주인에게 내용을 보내지 않습니다. 날짜는 `schema.sql` 의 `xmas_open_at` 에 있습니다(미리보기 모드는 `src/lib/store.js` 의 `OPEN_AT`).
 
 ## 사용자 구분
 
