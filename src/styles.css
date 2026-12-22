@@ -36,6 +36,12 @@ p { text-wrap: balance; }
 .ground { position: relative; background: linear-gradient(transparent, var(--snow) 90px); padding: 30px 24px calc(28px + env(safe-area-inset-bottom)); }
 .snow { position: absolute; inset: -64px 0 0; opacity: 0; transition: opacity 2s; background: center top / max(100%, 800px) auto no-repeat; }
 .snow[data-on='true'] { opacity: 1; }
+.music {
+  position: absolute; z-index: 2; right: max(14px, 50% - 230px); top: -24px; min-height: 44px; padding: 0 14px;
+  display: flex; align-items: center; gap: 5px; border: 0; border-radius: 22px; background: var(--snow); font-size: 14px;
+}
+.music svg { width: 20px; height: 20px; }
+.music[aria-pressed='true'] svg { animation: sway 2.4s infinite ease-in-out; }
 .panel { position: relative; z-index: 2; max-width: 440px; margin: 0 auto; }
 .panel, .panel form, .letter { display: flex; flex-direction: column; gap: 12px; }
 

@@ -27,6 +27,7 @@ Node 20.19 이상이 필요합니다. `git pull` 뒤에 `Failed to resolve impor
 | --- | --- |
 | 두 시간마다 바뀌는 종이, 눈, 글자 색과 해, 달, 노을 (한국 시간 기준) | `src/lib/palette.json` (눈 색을 바꾸면 `tools/draw.py` 도 다시 실행) |
 | 그림 (트리 3종, 오너먼트 20종, 눈밭) | `tools/draw.py` (고친 뒤 실행하면 `src/art` 와 오너먼트 자리 `slots.json` 이 새로 만들어짐) |
+| 시간대별 오르골 곡 | `src/lib/music.js`, 소리는 `tools/musicbox.py` 로 직접 합성 |
 | 하단 카피라이트 | `src/components/Footer.jsx` |
 
 트리나 오너먼트 종류를 추가하면 `slots.js` / `Ornament.jsx` 의 이름 목록과 `schema.sql` 의 `style` / `kind` 목록도 함께 고쳐야 합니다.
