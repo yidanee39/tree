@@ -117,7 +117,7 @@ begin
       from public.xmas_ornaments o where o.tree_id = t.id), '[]'::json));
 end $$;
 
--- 3) 오너먼트 달기 (고른 자리가 그 사이 찼으면 빈자리로 옮겨 답니다)
+-- 3) 오너먼트 달기: 트리 하나에 100개까지 (고른 자리가 그 사이 찼으면 빈자리로 옮겨 답니다)
 create or replace function public.xmas_hang_ornament(
   p_code text, p_slot int, p_kind text, p_nickname text, p_letter text, p_browser text)
 returns json language plpgsql security definer set search_path = '' as $$
@@ -126,9 +126,9 @@ begin
   select id into v_tree from public.xmas_trees where code = p_code for update;
   if not found then raise exception 'not_found'; end if;
 
-  if v_slot is null or v_slot not between 0 and 999
+  if v_slot is null or v_slot not between 0 and 99
      or exists (select 1 from public.xmas_ornaments where tree_id = v_tree and slot = v_slot) then
-    select min(s) into v_slot from generate_series(0, 999) s
+    select min(s) into v_slot from generate_series(0, 99) s
     where not exists (select 1 from public.xmas_ornaments o where o.tree_id = v_tree and o.slot = s);
     if v_slot is null then raise exception 'tree_full'; end if;
   end if;

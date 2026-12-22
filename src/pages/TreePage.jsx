@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import OwnerActions from '../components/OwnerActions.jsx'
-import Footer from '../components/Footer.jsx'
+import Footer, { WHISPER } from '../components/Footer.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
@@ -46,7 +46,7 @@ export default function TreePage({ code }) {
   const ornaments = useMemo(() => [...(tree?.ornaments ?? [])].sort((a, b) => a.slot - b.slot), [tree])
   const taken = useMemo(() => new Set(ornaments.map((o) => o.slot)), [ornaments])
   const choosing = mode === 'pick' || mode === 'write'
-  const lastSlot = Math.max(choosing ? firstFree(taken) : 0, choosing ? slot : 0, ...ornaments.map((o) => o.slot))
+  const lastSlot = Math.max(choosing ? firstFree(taken) ?? 0 : 0, choosing ? slot : 0, ...ornaments.map((o) => o.slot))
   const pages = Math.floor(lastSlot / PER_TREE) + 1
 
   const show = (m) => { setStep(m); setError('') }
@@ -74,6 +74,7 @@ export default function TreePage({ code }) {
     e.preventDefault()
     if (!nickname.trim()) return setError('닉네임을 적어 주세요.')
     const free = firstFree(taken)
+    if (free === null) return setError(messageOf({ message: 'tree_full' }))
     setSlot(free)
     setPage(Math.floor(free / PER_TREE))
     show('pick')
@@ -250,6 +251,7 @@ export default function TreePage({ code }) {
             </>
           )}
         </div>
+        <p className="whisper">{WHISPER}</p>
         <Footer />
       </section>
     </main>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Footer from '../components/Footer.jsx'
+import Footer, { WHISPER } from '../components/Footer.jsx'
 import Tree from '../components/Tree.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go, linkOf } from '../lib/router.js'
@@ -56,7 +56,7 @@ export default function Home() {
 
   return (
     <main className="layout">
-      <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1></header>
+      <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1><p>{WHISPER}</p></header>
       <section className="stage"><Tree style={style} ornaments={decorOf(style)} /></section>
       <section className="ground"><Snow />
         <div className="panel">
