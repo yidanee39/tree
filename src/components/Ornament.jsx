@@ -1,7 +1,7 @@
 import { art } from '../lib/art.js'
 import { useDark } from '../lib/time.js'
 
-// 휴대폰에서는 이 순서대로 일곱 개씩 세 줄로 놓입니다.
+// 이 순서대로 일곱 개씩 세 줄로 놓입니다.
 export const ORNAMENTS = {
   bauble: '구슬',
   star: '별',

@@ -134,27 +134,39 @@ begin
       from public.xmas_ornaments o where o.tree_id = t.id), '[]'::json));
 end $$;
 
--- 3) 오너먼트 달기: 한 그루에 20개, 다섯 그루까지 100개. 고른 그루가 그 사이 찼으면 빈 그루에 답니다
+-- 3) 오너먼트 달기: 한 그루에 30개, 세 그루까지 90개. 고른 그루가 그 사이 찼으면 빈 그루에 답니다
+--    다른 오너먼트와 절반 넘게 겹치는 자리면 가장 가까운 빈자리로 비켜 답니다 (src/lib/slots.js 의 freeSpot 과 같은 계산)
 create or replace function public.xmas_hang_ornament(
   p_code text, p_page int, p_x real, p_y real, p_kind text, p_nickname text, p_letter text,
   p_sealed boolean, p_browser text)
 returns json language plpgsql security definer set search_path = '' as $$
-declare v_tree uuid; v_slot int; v_id uuid;
+declare v_tree uuid; v_slot int; v_id uuid; v_x real := p_x; v_y real := p_y;
 begin
   select id into v_tree from public.xmas_trees where code = p_code for update;
   if not found then raise exception 'not_found'; end if;
 
-  select s into v_slot from generate_series(0, 99) s
+  select s into v_slot from generate_series(0, 89) s
   where not exists (select 1 from public.xmas_ornaments o where o.tree_id = v_tree and o.slot = s)
-  order by (s / 20 = p_page) desc, s limit 1;
+  order by (s / 30 = p_page) desc, s limit 1;
   if v_slot is null then raise exception 'tree_full'; end if;
 
+  if exists (select 1 from public.xmas_ornaments o where o.tree_id = v_tree and o.slot / 30 = v_slot / 30
+             and sqrt((o.x - p_x) ^ 2 + ((o.y - p_y) * 1.2436) ^ 2) < 7.9) then
+    select c.x, c.y into v_x, v_y from (
+      select gx as x, gy as y, sqrt((gx - p_x) ^ 2 + ((gy - p_y) * 1.2436) ^ 2) as away,
+        (select min(sqrt((o.x - gx) ^ 2 + ((o.y - gy) * 1.2436) ^ 2)) from public.xmas_ornaments o
+         where o.tree_id = v_tree and o.slot / 30 = v_slot / 30) as gap
+      from generate_series(10, 90, 2) gx, generate_series(13, 81, 2) gy
+      where abs(gx - 50) <= 4 + (gy - 13) / 69.0 * 37) c
+    order by c.gap >= 8 desc, case when c.gap >= 8 then c.away else -c.gap end limit 1;
+  end if;
+
   insert into public.xmas_ornaments (tree_id, slot, x, y, kind, nickname, letter, sealed, writer_hash)
-  values (v_tree, v_slot, p_x, p_y, p_kind, trim(p_nickname), trim(p_letter),
+  values (v_tree, v_slot, v_x, v_y, p_kind, trim(p_nickname), trim(p_letter),
     coalesce(p_sealed, false), public.xmas_browser_hash(p_browser))
   returning id into v_id;
 
-  return json_build_object('id', v_id, 'slot', v_slot, 'x', p_x, 'y', p_y, 'kind', p_kind,
+  return json_build_object('id', v_id, 'slot', v_slot, 'x', v_x, 'y', v_y, 'kind', p_kind,
     'nickname', trim(p_nickname), 'mine', true,
     'sealed', coalesce(p_sealed, false) and now() < public.xmas_open_at(), 'letter', trim(p_letter));
 end $$;

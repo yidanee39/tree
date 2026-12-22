@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import Footer, { WHISPER } from '../components/Footer.jsx'
 import Tree from '../components/Tree.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go, linkOf } from '../lib/router.js'
 import { decorOf, TREES } from '../lib/slots.js'
 import { art } from '../lib/art.js'
 import { useDark } from '../lib/time.js'
+import { myTrees } from '../lib/mine.js'
 import { isDemo, isValidCode, messageOf, store } from '../lib/store.js'
 
 const cleanCode = (v) => v.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)
@@ -22,6 +22,8 @@ export default function Home() {
   const [find, setFind] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  const [mine] = useState(myTrees)
 
   const show = (m) => { setMode(m); setError('') }
 
@@ -56,13 +58,16 @@ export default function Home() {
 
   return (
     <main className="layout" data-step={mode}>
-      <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1><p>{WHISPER}</p></header>
+      <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1><p>이 트리 위로 해가 뜨고, 노을이 지고, 밤이 내려요</p></header>
       <section className="stage"><Tree style={style} ornaments={decorOf(style)} /></section>
       <section className="ground"><Snow />
         <div className="panel">
           {mode === 'start' && (
             <>
-              <p>어떤 트리를 세울까요?</p>
+              <div className="ask">
+                <p>어떤 트리를 세울까요?</p>
+                {mine.length > 0 && <button className="link" onClick={() => (mine.length > 1 ? show('mine') : go(mine[0].code))}>내 트리 보기</button>}
+              </div>
               <div className="styles" role="radiogroup" aria-label="트리 모양">
                 {Object.entries(TREES).map(([id, label]) => (
                   <button key={id} role="radio" aria-checked={id === style} onClick={() => setStyle(id)}>
@@ -97,6 +102,13 @@ export default function Home() {
               </div>
             </form>
           )}
+          {mode === 'mine' && (
+            <>
+              <p>이 브라우저에서 만든 트리예요.</p>
+              {mine.map((t) => <button key={t.code} className="btn quiet mine" onClick={() => go(t.code)}><b>{t.name}의 트리</b><small>{t.code}</small></button>)}
+              <button className="btn" onClick={() => show('start')}>새 트리 세우기</button>
+            </>
+          )}
           {mode === 'find' && (
             <form onSubmit={visit} noValidate>
               <label>트리 코드
@@ -110,7 +122,6 @@ export default function Home() {
             </form>
           )}
         </div>
-        <Footer />
       </section>
     </main>
   )

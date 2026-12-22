@@ -2,13 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import OwnerActions from '../components/OwnerActions.jsx'
 import LetterModal from '../components/LetterModal.jsx'
-import Footer from '../components/Footer.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
-import { isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
+import { freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
 import { koreanTime } from '../lib/time.js'
 import { useDrag, useSwipe } from '../lib/gesture.js'
+import { forget, remember } from '../lib/mine.js'
 import { messageOf, store } from '../lib/store.js'
 
 const LETTER_MAX = 200
@@ -32,9 +32,12 @@ export default function TreePage({ code }) {
 
   const load = useCallback(async () => {
     try {
-      setTree(await store.getTree(code))
+      const t = await store.getTree(code)
+      setTree(t)
       setLoadError(null)
+      if (t.owner) remember(code, t.name)
     } catch (e) {
+      if (e.message === 'not_found') forget(code)
       setLoadError(e)
     }
   }, [code])
@@ -70,7 +73,7 @@ export default function TreePage({ code }) {
   const put = (next) => {
     if (isFull(ornaments, page)) return setError('이 그루는 다 찼어요. 다른 그루로 넘겨서 달아 주세요.')
     setError('')
-    setDraft({ ...next, page })
+    setDraft({ ...next, ...freeSpot(tree.style, ornaments, page, next), page })
   }
   const drag = useDrag({ treeRef, draft, put, setDraft })
   const swipe = useSwipe((d) => setPage((p) => Math.min(pages - 1, Math.max(0, p + d))))
@@ -92,7 +95,7 @@ export default function TreePage({ code }) {
               <button className="btn quiet" onClick={() => go('')}>첫 화면으로 가기</button>
             </>
           )}
-        </div><Footer /></section>
+        </div></section>
       </main>
     )
   }
@@ -277,7 +280,6 @@ export default function TreePage({ code }) {
             </>
           )}
         </div>
-        <Footer />
       </section>
       {opened && <LetterModal ornament={opened} to={tree.name} owner={owner} onMove={move} onClose={() => setOpenedId(null)} />}
     </main>
