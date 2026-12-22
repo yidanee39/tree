@@ -1,0 +1,247 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Tree from '../components/Tree.jsx'
+import ShareLink from '../components/ShareLink.jsx'
+import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
+import { Hills } from '../components/Scene.jsx'
+import { go } from '../lib/router.js'
+import { firstFree, PER_TREE } from '../lib/slots.js'
+import { messageOf, store } from '../lib/store.js'
+
+const LETTER_MAX = 200
+
+export default function TreePage({ code, isOwner }) {
+  const [tree, setTree] = useState(null)
+  const [loadError, setLoadError] = useState(null)
+  const [letters, setLetters] = useState(isOwner ? {} : null) // null 이면 방문자
+  const home = letters ? 'owner' : 'name'
+  const [mode, setMode] = useState(home) // name > pick > write > done | view | unlock | owner
+  const [page, setPage] = useState(0)
+  const [nickname, setNickname] = useState('')
+  const [kind, setKind] = useState(KINDS[0])
+  const [slot, setSlot] = useState(0)
+  const [letter, setLetter] = useState('')
+  const [password, setPassword] = useState('')
+  const [opened, setOpened] = useState(null)
+  const [justHung, setJustHung] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    try {
+      setTree(await store.getTree(code))
+      setLoadError(null)
+    } catch (e) {
+      setLoadError(e)
+    }
+  }, [code])
+
+  useEffect(() => {
+    load()
+    const onShow = () => document.visibilityState === 'visible' && load()
+    document.addEventListener('visibilitychange', onShow)
+    return () => document.removeEventListener('visibilitychange', onShow)
+  }, [load])
+
+  const ornaments = useMemo(() => [...(tree?.ornaments ?? [])].sort((a, b) => a.slot - b.slot), [tree])
+  const taken = useMemo(() => new Set(ornaments.map((o) => o.slot)), [ornaments])
+  const choosing = mode === 'pick' || mode === 'write'
+  const lastSlot = Math.max(choosing ? firstFree(taken) : 0, choosing ? slot : 0, ...ornaments.map((o) => o.slot))
+  const pages = Math.floor(lastSlot / PER_TREE) + 1
+
+  const show = (m) => { setMode(m); setError('') }
+
+  if (!tree) {
+    const missing = loadError?.message === 'not_found'
+    return (
+      <main className="layout">
+        <header className="top"><h1>{loadError ? (missing ? '트리를 찾지 못했어요' : '트리를 불러오지 못했어요') : '트리를 불러오는 중'}</h1></header>
+        <section className="stage"><Hills /><Tree ornaments={[]} /></section>
+        <section className="ground"><div className="panel">
+          {loadError && (
+            <>
+              <p>{missing ? `‘${code}’ 코드로 만든 트리가 없어요. 주소를 다시 확인해 주세요.` : messageOf(loadError)}</p>
+              {!missing && <button className="btn" onClick={load}>다시 불러오기</button>}
+              <button className="btn quiet" onClick={() => go('')}>첫 화면으로 가기</button>
+            </>
+          )}
+        </div></section>
+      </main>
+    )
+  }
+
+  const startPick = (e) => {
+    e.preventDefault()
+    if (!nickname.trim()) return setError('닉네임을 적어 주세요.')
+    const free = firstFree(taken)
+    setSlot(free)
+    setPage(Math.floor(free / PER_TREE))
+    show('pick')
+  }
+
+  const hang = async (e) => {
+    e.preventDefault()
+    if (!letter.trim()) return setError('짧은 인사라도 한 줄 적어 주세요.')
+    setBusy(true)
+    setError('')
+    try {
+      const o = await store.hang({ code, slot, kind, nickname: nickname.trim(), letter: letter.trim() })
+      setTree((t) => ({ ...t, ornaments: [...t.ornaments.filter((x) => x.id !== o.id), o] }))
+      setPage(Math.floor(o.slot / PER_TREE))
+      setJustHung(o.id)
+      setLetter('')
+      show('done')
+    } catch (err) {
+      setError(messageOf(err))
+    }
+    setBusy(false)
+  }
+
+  const unlock = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      setLetters(await store.readLetters(code, password))
+      setPassword('')
+      await load()
+      show('owner')
+    } catch (err) {
+      setError(messageOf(err))
+    }
+    setBusy(false)
+  }
+
+  const open = (o) => {
+    setOpened(o)
+    setPage(Math.floor(o.slot / PER_TREE))
+    show('view')
+  }
+  const move = (d) => {
+    const i = ornaments.findIndex((o) => o.id === opened.id)
+    open(ornaments[(i + d + ornaments.length) % ornaments.length])
+  }
+
+  return (
+    <main className="layout">
+      <header className="top">
+        <h1>{tree.name}의 트리</h1>
+        <p>{ornaments.length ? `오너먼트 ${ornaments.length}개가 달려 있어요` : '첫 오너먼트를 기다리고 있어요'}</p>
+      </header>
+
+      <section className="stage">
+        <Hills />
+        <Tree
+          ornaments={ornaments}
+          page={page}
+          activeId={mode === 'view' ? opened?.id : null}
+          justHung={justHung}
+          onOpen={open}
+          choosing={choosing ? { slot, kind } : null}
+          onChoose={setSlot}
+        />
+        {pages > 1 && (
+          <nav className="pager" aria-label="트리 넘기기">
+            <button disabled={page === 0} onClick={() => setPage(page - 1)} aria-label="이전 트리">‹</button>
+            <span>{page + 1} / {pages}</span>
+            <button disabled={page >= pages - 1} onClick={() => setPage(page + 1)} aria-label="다음 트리">›</button>
+          </nav>
+        )}
+      </section>
+
+      <section className="ground">
+        <div className="panel">
+          {mode === 'name' && (
+            <form onSubmit={startPick} noValidate>
+              <label>닉네임
+                <input value={nickname} maxLength={10} onChange={(e) => setNickname(e.target.value)} placeholder="누가 다는 오너먼트인가요?" autoComplete="nickname" />
+              </label>
+              {error && <p className="error" role="alert">{error}</p>}
+              <button className="btn">오너먼트 고르기</button>
+              <div className="links">
+                <button type="button" className="link" onClick={() => show('unlock')}>내 트리예요, 편지 읽기</button>
+                <button type="button" className="link" onClick={() => go('')}>나도 트리 만들기</button>
+              </div>
+            </form>
+          )}
+
+          {mode === 'pick' && (
+            <>
+              <p>오너먼트를 고르고, 트리에서 달고 싶은 자리를 눌러 보세요.</p>
+              <div className="kinds" role="radiogroup" aria-label="오너먼트 모양">
+                {KINDS.map((k) => (
+                  <button key={k} role="radio" aria-checked={k === kind} onClick={() => setKind(k)}>
+                    <Ornament kind={k} /><span>{ORNAMENTS[k].label}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="row">
+                <button className="btn quiet" onClick={() => show('name')}>뒤로</button>
+                <button className="btn" onClick={() => show('write')}>편지 쓰기</button>
+              </div>
+            </>
+          )}
+
+          {mode === 'write' && (
+            <form onSubmit={hang} noValidate>
+              <label>{tree.name}님에게 보내는 편지
+                <textarea autoFocus rows={4} value={letter} maxLength={LETTER_MAX} onChange={(e) => setLetter(e.target.value)} placeholder="메리 크리스마스!" />
+              </label>
+              <small className="hint"><span>{tree.name}님만 읽을 수 있어요</span><span>{letter.length}/{LETTER_MAX}</span></small>
+              {error && <p className="error" role="alert">{error}</p>}
+              <div className="row">
+                <button type="button" className="btn quiet" onClick={() => show('pick')}>뒤로</button>
+                <button className="btn" disabled={busy}>{busy ? '다는 중' : '트리에 달기'}</button>
+              </div>
+            </form>
+          )}
+
+          {mode === 'done' && (
+            <>
+              <p role="status">{nickname.trim()}님의 오너먼트를 달았어요. 편지는 {tree.name}님이 읽을 수 있어요.</p>
+              <button className="btn" onClick={() => go('')}>나도 트리 만들기</button>
+              <button className="btn quiet" onClick={() => show('name')}>하나 더 달기</button>
+            </>
+          )}
+
+          {mode === 'view' && opened && (
+            <article className="letter" aria-live="polite">
+              <h2>{opened.nickname}님의 {ORNAMENTS[opened.kind]?.label}</h2>
+              {letters
+                ? <p className="hand">{letters[opened.id] ?? '새로 도착한 편지예요. 비밀번호를 다시 입력하면 읽을 수 있어요.'}</p>
+                : <p>편지는 {tree.name}님만 읽을 수 있어요.</p>}
+              <div className="row">
+                {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(-1)}>이전</button>}
+                <button className="btn" onClick={() => show(letters && !(opened.id in letters) ? 'unlock' : home)}>
+                  {letters && !(opened.id in letters) ? '편지 읽기' : '닫기'}
+                </button>
+                {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(1)}>다음</button>}
+              </div>
+            </article>
+          )}
+
+          {mode === 'unlock' && (
+            <form onSubmit={unlock} noValidate>
+              <label>트리 비밀번호
+                <input autoFocus type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+              </label>
+              {error && <p className="error" role="alert">{error}</p>}
+              <div className="row">
+                <button type="button" className="btn quiet" onClick={() => show(home)}>뒤로</button>
+                <button className="btn" disabled={busy || !password}>편지 읽기</button>
+              </div>
+            </form>
+          )}
+
+          {mode === 'owner' && (
+            <>
+              <p>{ornaments.length
+                ? `편지 ${ornaments.length}통이 도착했어요. 오너먼트를 누르면 편지가 열려요.`
+                : '트리가 섰어요. 링크를 친구들에게 보내면 오너먼트가 하나씩 달려요.'}</p>
+              <ShareLink code={code} />
+            </>
+          )}
+        </div>
+      </section>
+    </main>
+  )
+}
