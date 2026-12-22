@@ -1,24 +1,8 @@
 # 크리스마스 당일 화면의 그림: 크레용 글씨, 별빛, 폭죽, 꼬마전구
-# 글씨는 나눔손글씨 붓(SIL Open Font License)을 크레용 결로 다시 칠한 그림입니다.
-# 실행: pip install fonttools brotli && npm i --no-save @fontsource/nanum-brush-script && python tools/christmas.py
-import math, pathlib, tempfile, cv2, numpy as np
-from PIL import Image, ImageDraw, ImageFont
-from fontTools.ttLib import TTFont
-from scipy.ndimage import gaussian_filter
+# 실행: python tools/christmas.py
+import math, numpy as np
 import draw as D
 PAPER = '#26314f'
-FONT = pathlib.Path(__file__).resolve().parent.parent / 'node_modules/@fontsource/nanum-brush-script/files/nanum-brush-script-korean-400-normal.woff2'
-
-def write(name, text, font, seed, col='#fbeecb', bold=4, pad=26):
-    b = font.getbbox(text, stroke_width=bold); w, h = b[2] - b[0] + pad * 2, b[3] - b[1] + pad * 2
-    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).text((pad - b[0], pad - b[1]), text, font=font, fill=255, stroke_width=bold, stroke_fill=255)
-    r = np.random.default_rng(seed); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    dx, dy = [(gaussian_filter(r.standard_normal((h, w)), 5) * 17).astype(np.float32) for _ in range(2)]
-    a = cv2.GaussianBlur(cv2.remap(np.array(m, np.float32) / 255, xx + dx, yy + dy, cv2.INTER_LINEAR), (0, 0), 2.6)
-    s = D.Sheet(PAPER, seed, 1, w, h)
-    press = np.clip(a * 1.5 - .25, 0, 1) * 1.02 * (1 + 2.24 * gaussian_filter(r.standard_normal((h, w)), 14))
-    s.a = (np.clip((press - s.g * 1.02) / .16 + .5, 0, 1) * np.clip(a * 3 - .6, 0, 1) * .96).astype(np.float32); s.c[:] = D.hexc(col)
-    s.save(name, q=84)
 
 def spokes(s, c, n, r0, r1, w, col, turn=0, dot=0):
     for i in range(n):
@@ -31,9 +15,22 @@ def burst(name, seed, main, sub, tip):
     spokes(s, c, 14, 96, 372, 13, main, 0, 20); spokes(s, c, 14, 120, 262, 11, sub, .5, 15); spokes(s, c, 14, 292, 330, 9, tip, .5)
     s.save(name, q=80)
 
-with tempfile.TemporaryDirectory() as d:
-    t = TTFont(FONT); t.flavor = None; t.save(d + '/f.ttf'); f = ImageFont.truetype(d + '/f.ttf', 470)
-    write('merry-1', '메리', f, 5); write('merry-2', '크리스마스', f, 6)
+# 글씨: 한 칸을 100 x 100 으로 보고 획을 하나씩 긋습니다
+S = 2.0  # 글자 한 칸 100 x 100 을 200px 로
+ㅡ, ㅣ = [(8, 80), (50, 77), (92, 79)], [(83, 12), (81, 50), (82, 92)]
+ㅁ = lambda x, y, w=38, h=42: [[(x, y), (x + 1, y + h)], [(x, y + 1), (x + w, y - 1)], [(x + w, y - 1), (x + w - 1, y + h + 1)], [(x + 1, y + h), (x + w, y + h)]]
+ㅅ = [[(51, 12), (42, 36), (17, 58)], [(45, 32), (62, 46), (83, 57)]]
+ㄹ = [[(14, 25), (55, 23)], [(55, 23), (54, 47)], [(54, 47), (16, 49)], [(16, 49), (15, 74)], [(15, 74), (60, 70)]]
+ㅋ = [[(20, 17), (74, 15)], [(74, 15), (71, 40), (58, 61)], [(22, 38), (70, 36)]]
+WORDS = {
+    'merry-1': [ㅁ(8, 28) + [[(54, 50), (68, 49)], [(69, 21), (68, 82)], [(87, 12), (86, 92)]], ㄹ + [ㅣ]],
+    'merry-2': [ㅋ + [ㅡ], ㄹ + [ㅣ], ㅅ + [ㅡ], ㅁ(12, 29) + [[(72, 12), (71, 92)], [(72, 49), (93, 48)]], ㅅ + [ㅡ]],
+}
+for name, word in WORDS.items():
+    s = D.Sheet('#26314f', 21, 1, int((93 * len(word) + 7) * S), int(100 * S))
+    for i, strokes in enumerate(word):
+        for p in strokes: s.line([((x * .9 + 5 + i * 93) * S, (y * .9 + 5) * S) for x, y in p], 10.5 * S, '#fbeecb', 1.12, taper=False, jit=1.1)
+    s.save(name, q=84)
 s = D.Sheet(PAPER, 31, 1, 480, 480); spokes(s, np.array([240., 240.]), 8, 112, 222, 9, '#f7d67a'); spokes(s, np.array([240., 240.]), 8, 112, 172, 9, '#f7d67a', .5); s.save('rays', q=80)
 burst('burst-0', 51, '#f7d067', '#ee7a5e', '#fbeecb'); burst('burst-1', 52, '#ee7a5e', '#fbeecb', '#f7d067'); burst('burst-2', 53, '#8fc3a0', '#f7d067', '#fbeecb')
 for i, c in enumerate(('#fbe7a8', '#ee7a5e', '#f5b84e')):

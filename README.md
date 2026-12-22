@@ -25,7 +25,7 @@
 | 배포 | GitHub Pages, GitHub Actions |
 | 그림 | Python 으로 크레용 획을 하나하나 그어 만든 그림 (`tools/draw.py`) |
 | 소리 | Python 으로 합성한 오르골 (`tools/musicbox.py`). 곡은 모두 오래된 캐럴입니다 |
-| 글꼴 | IBM Plex Sans KR, 크리스마스 글씨는 나눔손글씨 붓 (모두 SIL Open Font License) |
+| 글꼴 | IBM Plex Sans KR (SIL Open Font License) |
 
 ## 누가 무엇을 볼 수 있나
 

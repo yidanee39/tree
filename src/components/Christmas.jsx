@@ -5,9 +5,9 @@ import { art } from '../lib/art.js'
 import { pageOf, placeOf, slotsOf } from '../lib/slots.js'
 import { PeriodContext } from '../lib/time.js'
 
-const LENGTH = 4600 // 불이 다 켜지고 버튼이 나올 때까지(ms)
+const LENGTH = 5400 // 불이 다 켜지고 버튼이 나올 때까지(ms)
 // 폭죽 [그림, 가로 %, 세로 %, 너비 %, 터지는 때(초)]: 하늘 양옆에서 번갈아 되풀이해서 터집니다
-const BURSTS = [[1, 10, 30, 46, 1.9], [2, 90, 22, 42, 2.9], [0, 84, 62, 34, 4.1], [1, 14, 68, 30, 5]]
+const BURSTS = [[1, 10, 30, 46, 3], [2, 90, 22, 42, 5.2], [0, 84, 62, 34, 7.4], [1, 14, 68, 30, 9.6]]
 const wait = (y) => ({ '--wait': `${(0.9 + (y / 85) * 1.6).toFixed(2)}s` }) // 위에서부터 켜집니다
 const at = ([x, y]) => ({ left: x + '%', top: y + '%' })
 
@@ -36,8 +36,8 @@ export default function Christmas({ style, ornaments, page = 0, line, button, on
         <div className="xmas-sky" style={{ backgroundImage: `url(${art('stars')})` }} />
         <Snowfall />
         <h2 id="xmas-title" aria-label="메리 크리스마스">
-          <img src={art('merry-1')} alt="" style={{ '--wait': '2.5s', '--write': '.6s' }} />
-          <img src={art('merry-2')} alt="" style={{ '--wait': '3s', '--write': '1.1s' }} />
+          <img src={art('merry-1')} alt="" style={{ '--wait': '3s', '--write': '.7s' }} />
+          <img src={art('merry-2')} alt="" style={{ '--wait': '3.6s', '--write': '1.2s' }} />
         </h2>
         <div className="xmas-stage" aria-hidden="true">
           {BURSTS.map(([n, x, y, w, t]) => (
