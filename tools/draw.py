@@ -70,7 +70,7 @@ class Sheet:
         Image.fromarray(im).save(ART/f'{name}.webp',quality=q,method=6); print(name,im.shape[1::-1],(ART/f'{name}.webp').stat().st_size//1024,'KB')
 def circ(x,y,rx,ry=None,n=9,a0=-1.6,ext=0): ry=ry or rx; return [(x+rx*math.cos(a0+i/n*(6.283+ext)),y+ry*math.sin(a0+i/n*(6.283+ext))) for i in range(n+(1 if ext else 0))]
 RED,OCH,BLU,PNK,BRN,CRM,GRN='#b8402f','#d99a2b','#3f6d96','#d98a86','#7d4f33','#f6efdf','#4b7a52'
-DK={'#a8683c':'#5f361c','#8b7258':'#51402f','#c9623a':'#7d3a1e','#e3c08f':'#8f6a3c','#e0852f':'#9a5316','#c98f4a':'#7a4d1c',RED:'#7d2a20',OCH:'#96631a',BLU:'#26486a',PNK:'#a4544f',BRN:'#51301d',CRM:'#8d8577',GRN:'#2e5038'}
+DK={'#a8683c':'#5f361c','#8b7258':'#51402f','#c9623a':'#7d3a1e','#e3c08f':'#8f6a3c','#e0852f':'#9a5316','#c98f4a':'#7a4d1c','#8f4a70':'#56263f','#f0bf4c':'#a8741f',RED:'#7d2a20',OCH:'#96631a',BLU:'#26486a',PNK:'#a4544f',BRN:'#51301d',CRM:'#8d8577',GRN:'#2e5038'}
 def orn(s,k,x,y,z=1.0):
     P=lambda L:[(x+a*z,y+b*z) for a,b in L]; ln=lambda L,c,w=5,p=1.05:s.line(P(L),w*z,c,p,jit=.5)
     pol=lambda L:np.vstack([curve([a,b]) for a,b in zip(P(L),P(L[1:]+L[:1]))])
@@ -132,6 +132,11 @@ def _more2(s,k,x,y,z,P,shape,ln):
         ln([(-16,36),(-11,51),(-17,68)],d,3.4); dab(-25,48,'#2f221b',5.5); ln([(-33,57),(-27,59)],d,3)
         for a in (-3,8): [ln([(a,b-5),(a+5,b),(a,b+5)],d,2.8) for b in (44,55,64)]
         [ln([(26,b),(33,b+(b-52)*.35)],d,2.8) for b in (45,52,59)]; ln([(-6,32),(0,24),(8,37)],d,3)
+    if k=='sweetpotato':  # 껍질을 반쯤 깐 군고구마. 길쭉한 모양을 비스듬히 눕힌다
+        c='#8f4a70'; R=lambda L,t=-.72:[(u*math.cos(t)-v*math.sin(t),55+u*math.sin(t)+v*math.cos(t)) for u,v in L]
+        ln([(0,14),(0,34)],'#efe6d0' if s.dark else '#4a3a33',2.6)
+        shape(R([(-4,-15),(12,-17),(27,-13),(37,-5),(43,1),(35,9),(24,14),(10,16),(-4,14)]),'#f0bf4c',.5); ln(R([(14,-9),(27,-6)]),'#fbe7a8',5,1.1); ln(R([(14,5),(27,4)]),DK['#f0bf4c'],2.6)
+        shape(R([(10,-18),(3,-9),(12,-3),(2,4),(11,10),(4,18),(-12,18),(-27,13),(-38,6),(-48,3),(-39,-5),(-27,-14),(-10,-19)]),c,-.1,True); [ln(R([(a,b),(a+1.5,b+7)]),DK[c],3) for a,b in ((-30,-7),(-20,3),(-11,-12),(-6,5))]
 def star(s,x,y,R,w=8,c=OCH):
     a=[(-1.571+i*2.5133) for i in range(6)]; Q=[(x+R*math.cos(t)+s.r.normal(0,2),y+R*math.sin(t)+s.r.normal(0,2)) for t in a]
     for p,q in zip(Q,Q[1:]): s.line([p,q],w,c,.95,jit=.8)
@@ -227,7 +232,7 @@ if __name__=='__main__':
             s,preset,cand=draft(fn,d); s.save(f'tree-{name}'+'-dark'*d,(TOP,BOT))
         S[name]=slots(preset,cand)
     (ROOT/'lib/slots.json').write_text(json.dumps(S))
-    for k in 'bauble star snowman ginger cane mitten bell gift'.split()+['stocking','reindeer']+'snowflake santahat wreath candle heart bird house cocoa tangerine fishbread'.split():
+    for k in 'bauble star snowman ginger cane mitten bell gift'.split()+['stocking','reindeer']+'snowflake santahat wreath candle heart bird house cocoa tangerine fishbread sweetpotato'.split():
         for d in (0,1): s=Sheet(INK[d],11,d,160,160); orn(s,k,80,8,1.5); s.save('o-'+NAMES.get(k,k)+'-dark'*d,q=86)
     heaven()
     for p in PALETTE: snow(p)

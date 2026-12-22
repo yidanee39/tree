@@ -109,7 +109,7 @@ footer { position: relative; z-index: 2; margin-top: 28px; text-align: center; f
 [role='radio'][aria-checked='true'] { font-weight: 600; color: #8f2618; }
 [role='radio'][aria-checked='true'] img { background: var(--ring) center / 100% 100% no-repeat; }
 
-/* 휴대폰에서는 이름을 빼고 스무 개를 한눈에 보여 줍니다. */
+/* 휴대폰에서는 이름을 빼고 스물한 개를 한눈에 보여 줍니다. */
 @media (max-width: 859px) {
   .kinds { grid-template-columns: repeat(7, 1fr); margin: 0 -8px; }
   .kinds button { padding: 0; }
@@ -156,8 +156,8 @@ html:not(.keys) :is(.letter, .letter *, .hung):focus-visible, .letter:focus-visi
   *, *::before { animation: none !important; transition: none !important; }
 }
 
-/* 넓은 화면에서는 열 개씩 두 줄로 펼쳐, 스크롤 없이 트리로 끌 수 있게 합니다. */
+/* 넓은 화면에서는 열한 개씩 두 줄로 펼쳐, 스크롤 없이 트리로 끌 수 있게 합니다. */
 @media (min-width: 860px) {
   [data-step='pick'] { --need: 408px; }
-  .kinds { width: 780px; margin-left: calc(50% - 390px); grid-template-columns: repeat(10, 1fr); }
+  .kinds { width: 780px; margin-left: calc(50% - 390px); grid-template-columns: repeat(11, 1fr); }
 }

@@ -51,13 +51,13 @@ create table if not exists public.xmas_tree_owners (
   primary key (tree_id, browser_hash)
 );
 
--- 오너먼트 모양 20종 (종류를 늘릴 때는 이 목록에 추가하고 파일 전체를 다시 실행)
+-- 오너먼트 모양 21종 (종류를 늘릴 때는 이 목록에 추가하고 파일 전체를 다시 실행)
 alter table public.xmas_ornaments drop constraint if exists xmas_ornaments_kind_check;
 alter table public.xmas_ornaments add constraint xmas_ornaments_kind_check check (kind in (
   'bauble','star','snowman','gingerbread','candycane',
   'stocking','bell','gift','reindeer','mitten',
   'snowflake','santahat','wreath','candle','heart',
-  'bird','house','cocoa','tangerine','fishbread'));
+  'bird','house','cocoa','tangerine','fishbread','sweetpotato'));
 
 alter table public.xmas_trees     enable row level security;
 alter table public.xmas_ornaments enable row level security;
