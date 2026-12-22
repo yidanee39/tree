@@ -46,8 +46,8 @@ export function Snow() {
   const period = useContext(PeriodContext)
   const [seen, setSeen] = useState([period])
   if (!seen.includes(period)) setSeen([...seen, period])
-  return PERIODS.filter((p) => seen.includes(p.id)).map((p) => (
-    <div key={p.id} className="snow" data-on={p.id === period} aria-hidden="true"
-      style={{ backgroundImage: `url(${art('snow-' + p.id)})` }} />
+  return PERIODS.filter((p) => seen.includes(p)).map((p) => (
+    <div key={p} className="snow" data-on={p === period} aria-hidden="true"
+      style={{ backgroundImage: `url(${art('snow-' + p)})` }} />
   ))
 }

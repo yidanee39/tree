@@ -1,7 +1,10 @@
 -- Supabase 대시보드 > SQL Editor 에 전체를 붙여넣고 Run 하세요.
--- 테이블은 외부에서 직접 읽을 수 없고, 아래 함수 4개로만 접근합니다.
--- 편지 내용은 트리 비밀번호를 아는 사람만 xmas_read_letters 로 읽을 수 있습니다.
+-- 여러 번 실행해도 됩니다. 이미 있는 트리와 편지는 그대로 남습니다.
 -- 이름이 모두 xmas_ 로 시작해서, 이미 쓰고 있는 프로젝트에 추가해도 기존 테이블과 섞이지 않습니다.
+--
+-- 테이블은 외부에서 직접 읽을 수 없고, 아래 함수 4개로만 접근합니다.
+-- 접속한 브라우저는 p_browser(브라우저마다 만든 비밀 ID)로 알아보고, DB 에는 해시만 저장합니다.
+-- 편지는 트리를 만든(또는 비밀번호를 맞힌) 브라우저와 그 편지를 쓴 브라우저에게만 내려보냅니다.
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -30,6 +33,17 @@ create table if not exists public.xmas_ornaments (
   unique (tree_id, slot)
 );
 
+-- 편지를 쓴 브라우저
+alter table public.xmas_ornaments add column if not exists writer_hash text;
+
+-- 트리 주인으로 확인된 브라우저 (만든 브라우저 + 비밀번호를 맞힌 브라우저)
+create table if not exists public.xmas_tree_owners (
+  tree_id      uuid not null references public.xmas_trees(id) on delete cascade,
+  browser_hash text not null,
+  created_at   timestamptz not null default now(),
+  primary key (tree_id, browser_hash)
+);
+
 -- 오너먼트 모양 20종 (종류를 늘릴 때는 이 목록에 추가하고 파일 전체를 다시 실행)
 alter table public.xmas_ornaments drop constraint if exists xmas_ornaments_kind_check;
 alter table public.xmas_ornaments add constraint xmas_ornaments_kind_check check (kind in (
@@ -40,44 +54,72 @@ alter table public.xmas_ornaments add constraint xmas_ornaments_kind_check check
 
 alter table public.xmas_trees     enable row level security;
 alter table public.xmas_ornaments enable row level security;
-revoke all on public.xmas_trees, public.xmas_ornaments from anon, authenticated;
+alter table public.xmas_tree_owners enable row level security;
+revoke all on public.xmas_trees, public.xmas_ornaments, public.xmas_tree_owners from anon, authenticated;
 
--- 1) 트리 만들기 (예전 버전을 먼저 실행했더라도 다시 실행하면 새 버전으로 바뀝니다)
+-- 예전 버전 함수 정리
 drop function if exists public.xmas_create_tree(text, text, text);
-create or replace function public.xmas_create_tree(p_code text, p_style text, p_name text, p_password text)
+drop function if exists public.xmas_create_tree(text, text, text, text);
+drop function if exists public.xmas_get_tree(text);
+drop function if exists public.xmas_hang_ornament(text, int, text, text, text);
+drop function if exists public.xmas_read_letters(text, text);
+
+-- 브라우저 ID 를 해시로 바꾸기 (외부에서는 부를 수 없음)
+create or replace function public.xmas_browser_hash(p_browser text)
+returns text language plpgsql immutable set search_path = '' as $$
+begin
+  if p_browser is null or char_length(p_browser) not between 32 and 100 then
+    raise exception 'bad_browser';
+  end if;
+  return encode(extensions.digest(p_browser, 'sha256'), 'hex');
+end $$;
+
+-- 1) 트리 만들기: 만든 브라우저를 주인으로 기억합니다
+create or replace function public.xmas_create_tree(
+  p_code text, p_style text, p_name text, p_password text, p_browser text)
 returns void language plpgsql security definer set search_path = '' as $$
+declare v_tree uuid;
 begin
   if p_code !~ '^[a-z0-9-]{4,20}$' or p_code in ('assets','index','favicon') then
     raise exception 'bad_code';
   end if;
-  if char_length(p_password) not between 6 and 30 then
+  if p_password is null or char_length(p_password) not between 6 and 30 then
     raise exception 'bad_password';
   end if;
-  insert into public.xmas_trees (code, style, name, password_hash)
-  values (p_code, p_style, trim(p_name), extensions.crypt(p_password, extensions.gen_salt('bf')));
-exception when unique_violation then
-  raise exception 'code_taken';
+  begin
+    insert into public.xmas_trees (code, style, name, password_hash)
+    values (p_code, p_style, trim(p_name), extensions.crypt(p_password, extensions.gen_salt('bf')))
+    returning id into v_tree;
+  exception when unique_violation then
+    raise exception 'code_taken';
+  end;
+  insert into public.xmas_tree_owners (tree_id, browser_hash)
+  values (v_tree, public.xmas_browser_hash(p_browser));
 end $$;
 
--- 2) 트리 보기 (편지 내용은 포함하지 않음)
-create or replace function public.xmas_get_tree(p_code text)
+-- 2) 트리 보기: 편지 내용은 주인과 쓴 브라우저에게만 담아 보냅니다
+create or replace function public.xmas_get_tree(p_code text, p_browser text)
 returns json language plpgsql stable security definer set search_path = '' as $$
-declare t public.xmas_trees;
+declare t public.xmas_trees; v_me text := public.xmas_browser_hash(p_browser); v_owner boolean;
 begin
   select * into t from public.xmas_trees where code = p_code;
   if not found then raise exception 'not_found'; end if;
+  v_owner := exists (select 1 from public.xmas_tree_owners w where w.tree_id = t.id and w.browser_hash = v_me);
   return json_build_object(
     'name', t.name,
     'style', t.style,
+    'owner', v_owner,
     'ornaments', coalesce((
       select json_agg(json_build_object(
-        'id', o.id, 'slot', o.slot, 'kind', o.kind, 'nickname', o.nickname) order by o.slot)
+        'id', o.id, 'slot', o.slot, 'kind', o.kind, 'nickname', o.nickname,
+        'mine', o.writer_hash is not distinct from v_me,
+        'letter', case when v_owner or o.writer_hash = v_me then o.letter end) order by o.slot)
       from public.xmas_ornaments o where o.tree_id = t.id), '[]'::json));
 end $$;
 
 -- 3) 오너먼트 달기 (고른 자리가 그 사이 찼으면 빈자리로 옮겨 답니다)
 create or replace function public.xmas_hang_ornament(
-  p_code text, p_slot int, p_kind text, p_nickname text, p_letter text)
+  p_code text, p_slot int, p_kind text, p_nickname text, p_letter text, p_browser text)
 returns json language plpgsql security definer set search_path = '' as $$
 declare v_tree uuid; v_slot int := p_slot; v_id uuid;
 begin
@@ -91,15 +133,16 @@ begin
     if v_slot is null then raise exception 'tree_full'; end if;
   end if;
 
-  insert into public.xmas_ornaments (tree_id, slot, kind, nickname, letter)
-  values (v_tree, v_slot, p_kind, trim(p_nickname), trim(p_letter))
+  insert into public.xmas_ornaments (tree_id, slot, kind, nickname, letter, writer_hash)
+  values (v_tree, v_slot, p_kind, trim(p_nickname), trim(p_letter), public.xmas_browser_hash(p_browser))
   returning id into v_id;
 
-  return json_build_object('id', v_id, 'slot', v_slot, 'kind', p_kind, 'nickname', trim(p_nickname));
+  return json_build_object('id', v_id, 'slot', v_slot, 'kind', p_kind,
+    'nickname', trim(p_nickname), 'mine', true, 'letter', trim(p_letter));
 end $$;
 
--- 4) 편지 읽기 (10번 틀리면 10분 잠금)
-create or replace function public.xmas_read_letters(p_code text, p_password text)
+-- 4) 다른 기기에서 비밀번호로 주인 확인하기: 맞으면 그 브라우저도 주인으로 기억합니다 (10번 틀리면 10분 잠금)
+create or replace function public.xmas_claim_tree(p_code text, p_password text, p_browser text)
 returns json language plpgsql security definer set search_path = '' as $$
 declare t public.xmas_trees;
 begin
@@ -116,16 +159,17 @@ begin
   end if;
 
   update public.xmas_trees set fail_count = 0, locked_until = null where id = t.id;
-  return json_build_object('letters', coalesce(
-    (select json_object_agg(o.id, o.letter) from public.xmas_ornaments o where o.tree_id = t.id),
-    '{}'::json));
+  insert into public.xmas_tree_owners (tree_id, browser_hash)
+  values (t.id, public.xmas_browser_hash(p_browser)) on conflict do nothing;
+  return json_build_object('ok', true);
 end $$;
 
+revoke execute on function public.xmas_browser_hash(text) from public, anon, authenticated;
 revoke execute on function
-  public.xmas_create_tree(text, text, text, text), public.xmas_get_tree(text),
-  public.xmas_hang_ornament(text, int, text, text, text), public.xmas_read_letters(text, text)
+  public.xmas_create_tree(text, text, text, text, text), public.xmas_get_tree(text, text),
+  public.xmas_hang_ornament(text, int, text, text, text, text), public.xmas_claim_tree(text, text, text)
 from public;
 grant execute on function
-  public.xmas_create_tree(text, text, text, text), public.xmas_get_tree(text),
-  public.xmas_hang_ornament(text, int, text, text, text), public.xmas_read_letters(text, text)
+  public.xmas_create_tree(text, text, text, text, text), public.xmas_get_tree(text, text),
+  public.xmas_hang_ornament(text, int, text, text, text, text), public.xmas_claim_tree(text, text, text)
 to anon, authenticated;

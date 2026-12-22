@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { browserId } from './browser.js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -22,7 +23,7 @@ export const isValidCode = (c) => /^[a-z0-9-]{4,20}$/.test(c) && !RESERVED.inclu
 function supabaseStore() {
   const db = createClient(url, key, { auth: { persistSession: false } })
   const call = async (fn, args) => {
-    const { data, error } = await db.rpc(fn, args)
+    const { data, error } = await db.rpc(fn, { ...args, p_browser: browserId() })
     if (error) throw new Error(error.message)
     return data
   }
@@ -34,20 +35,19 @@ function supabaseStore() {
       call('xmas_hang_ornament', {
         p_code: code, p_slot: slot, p_kind: kind, p_nickname: nickname, p_letter: letter,
       }),
-    readLetters: async (code, password) => {
-      const r = await call('xmas_read_letters', { p_code: code, p_password: password })
+    claim: async (code, password) => {
+      const r = await call('xmas_claim_tree', { p_code: code, p_password: password })
       if (r.error) throw new Error(r.error)
-      return r.letters
     },
   }
 }
 
 /* ---------- 데모: 이 브라우저의 localStorage 에만 저장 ---------- */
 function demoStore() {
-  const KEY = 'tree-demo-v2'
+  const KEY = 'tree-demo-v3'
   const sample = {
     sample: {
-      name: '다니', style: 'branch', password: 'santa1',
+      name: '다니', style: 'branch', password: 'santa1', owners: [],
       ornaments: [
         ['reindeer', '민지', '올해도 같이 웃어 줘서 고마워. 내년 겨울에도 붕어빵 먹으러 가자!'],
         ['mitten', '준호', '감기 조심하고 메리 크리스마스!'],
@@ -56,7 +56,7 @@ function demoStore() {
         ['snowman', '하린', '첫눈 오던 날 기억나? 또 눈사람 만들자.'],
         ['candycane', '도윤', '달콤한 연말 보내!'],
         ['star', '서연', '네가 제일 반짝여.'],
-      ].map(([kind, nickname, letter], i) => ({ id: 's' + i, slot: i, kind, nickname, letter })),
+      ].map(([kind, nickname, letter], i) => ({ id: 's' + i, slot: i, kind, nickname, letter, writer: '' })),
     },
   }
   let mem = null
@@ -77,26 +77,32 @@ function demoStore() {
     async createTree({ code, style, name, password }) {
       const db = load()
       if (Object.hasOwn(db, code)) throw new Error('code_taken')
-      db[code] = { style, name, password, ornaments: [] }
+      db[code] = { style, name, password, owners: [browserId()], ornaments: [] }
       save()
     },
     async getTree(code) {
       const t = find(code)
-      return { name: t.name, style: t.style ?? 'line', ornaments: t.ornaments.map(({ letter, ...o }) => o) }
+      const owner = t.owners.includes(browserId())
+      const ornaments = t.ornaments.map(({ letter, writer, ...o }) => {
+        const mine = writer === browserId()
+        return { ...o, mine, letter: owner || mine ? letter : null }
+      })
+      return { name: t.name, style: t.style, owner, ornaments }
     },
     async hang({ code, slot, kind, nickname, letter }) {
       const t = find(code)
       const taken = new Set(t.ornaments.map((o) => o.slot))
       while (taken.has(slot)) slot++
       const o = { id: `${Date.now()}-${slot}`, slot, kind, nickname }
-      t.ornaments.push({ ...o, letter })
+      t.ornaments.push({ ...o, letter, writer: browserId() })
       save()
-      return o
+      return { ...o, mine: true, letter }
     },
-    async readLetters(code, password) {
+    async claim(code, password) {
       const t = find(code)
       if (t.password !== password) throw new Error('wrong_password')
-      return Object.fromEntries(t.ornaments.map((o) => [o.id, o.letter]))
+      if (!t.owners.includes(browserId())) t.owners.push(browserId())
+      save()
     },
   }
 }

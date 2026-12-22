@@ -6,18 +6,16 @@ import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
 import { firstFree, PER_TREE } from '../lib/slots.js'
-import { myLetters, myTrees } from '../lib/remember.js'
 import { messageOf, store } from '../lib/store.js'
 
 const LETTER_MAX = 200
 
-export default function TreePage({ code, isOwner }) {
+export default function TreePage({ code }) {
   const [tree, setTree] = useState(null)
   const [loadError, setLoadError] = useState(null)
-  const [owner, setOwner] = useState(isOwner || Boolean(myTrees.get(code)))
-  const [letters, setLetters] = useState(isOwner ? {} : null) // 비밀번호를 확인한 뒤에만 채워집니다
-  const home = owner ? 'owner' : 'name'
-  const [mode, setMode] = useState(home) // name > pick > write > done | view | unlock | owner
+  const owner = Boolean(tree?.owner) // 서버가 브라우저 ID 로 알려 줍니다
+  const [step, setStep] = useState(null) // name > pick > write > done | view | unlock | owner. null 이면 첫 단계
+  const mode = step ?? (owner ? 'owner' : 'name')
   const [page, setPage] = useState(0)
   const [nickname, setNickname] = useState('')
   const [kind, setKind] = useState(KINDS[0])
@@ -51,7 +49,7 @@ export default function TreePage({ code, isOwner }) {
   const lastSlot = Math.max(choosing ? firstFree(taken) : 0, choosing ? slot : 0, ...ornaments.map((o) => o.slot))
   const pages = Math.floor(lastSlot / PER_TREE) + 1
 
-  const show = (m) => { setMode(m); setError('') }
+  const show = (m) => { setStep(m); setError('') }
 
   if (!tree) {
     const missing = loadError?.message === 'not_found'
@@ -88,7 +86,6 @@ export default function TreePage({ code, isOwner }) {
     setError('')
     try {
       const o = await store.hang({ code, slot, kind, nickname: nickname.trim(), letter: letter.trim() })
-      myLetters.set(o.id, letter.trim())
       setTree((t) => ({ ...t, ornaments: [...t.ornaments.filter((x) => x.id !== o.id), o] }))
       setPage(Math.floor(o.slot / PER_TREE))
       setJustHung(o.id)
@@ -105,10 +102,8 @@ export default function TreePage({ code, isOwner }) {
     setBusy(true)
     setError('')
     try {
-      setLetters(await store.readLetters(code, password))
+      await store.claim(code, password)
       setPassword('')
-      myTrees.set(code, true)
-      setOwner(true)
       await load()
       show('owner')
     } catch (err) {
@@ -117,7 +112,8 @@ export default function TreePage({ code, isOwner }) {
     setBusy(false)
   }
 
-  const text = opened ? letters?.[opened.id] ?? myLetters.get(opened.id) : undefined
+  const current = opened && ornaments.find((o) => o.id === opened.id)
+  const text = current?.letter
 
   const open = (o) => {
     setOpened(o)
@@ -214,14 +210,14 @@ export default function TreePage({ code, isOwner }) {
           {mode === 'view' && opened && (
             <article className="letter" aria-live="polite">
               <h2>{opened.nickname}님의 {ORNAMENTS[opened.kind]}</h2>
-              {text !== undefined
+              {text
                 ? <p className="hand">{text}</p>
-                : <p>{owner ? '비밀번호를 입력하면 편지를 읽을 수 있어요.' : `편지는 ${tree.name}님과 쓴 사람만 읽을 수 있어요.`}</p>}
-              {!owner && text !== undefined && <small>내가 쓴 편지예요. 이 브라우저에서만 보여요.</small>}
+                : <p>편지는 {tree.name}님과 쓴 사람만 읽을 수 있어요.</p>}
+              {current?.mine && <small>내가 쓴 편지예요.</small>}
               <div className="row">
                 {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(-1)}>이전</button>}
-                <button className="btn" onClick={() => show(owner && text === undefined ? 'unlock' : home)}>
-                  {owner && text === undefined ? '편지 읽기' : '닫기'}
+                <button className="btn" onClick={() => show(null)}>
+                  닫기
                 </button>
                 {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(1)}>다음</button>}
               </div>
@@ -230,12 +226,13 @@ export default function TreePage({ code, isOwner }) {
 
           {mode === 'unlock' && (
             <form onSubmit={unlock} noValidate>
+              <p>비밀번호를 한 번 넣으면 이 브라우저를 주인으로 기억해요.</p>
               <label>트리 비밀번호
                 <input autoFocus type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
               </label>
               {error && <p className="error" role="alert">{error}</p>}
               <div className="row">
-                <button type="button" className="btn quiet" onClick={() => show(home)}>뒤로</button>
+                <button type="button" className="btn quiet" onClick={() => show(null)}>뒤로</button>
                 <button className="btn" disabled={busy || !password}>편지 읽기</button>
               </div>
             </form>
@@ -248,9 +245,6 @@ export default function TreePage({ code, isOwner }) {
                 : '트리가 섰어요. 친구들에게 공유하면 오너먼트가 하나씩 달려요.'}</p>
               <OwnerActions tree={tree} code={code} page={page} />
               <div className="links">
-                {!letters && ornaments.length > 0 && (
-                  <button className="link" onClick={() => show('unlock')}>비밀번호 입력하고 편지 읽기</button>
-                )}
                 <button className="link" onClick={() => show('name')}>오너먼트 달기</button>
               </div>
             </>

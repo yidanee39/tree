@@ -194,9 +194,9 @@ def slots(preset,cand,n=20):
     pct=[[round(float(x)/W*100,2),round((float(y)-TOP)/(BOT-TOP)*100,2)] for x,y in k]
     return dict(slots=pct,decor=[NAMES.get(preset[i][0],preset[i][0]) for i in o])
 INK={0:'#d9d8cc',1:'#3a3f60'}  # 밝은 종이 / 어두운 종이의 중간색
-SNOW=dict(dawn=('#ddd3e2','#c6b9cf'),morning=('#fcf8ec','#ece2c8'),noon=('#f5f3ec','#dde4e3'),afternoon=('#faead9','#efd2b8'),night=('#cbd2e4','#aeb7d0'))
+PALETTE=json.loads((ROOT/'lib/palette.json').read_text())
 def snow(p):
-    c,deep=SNOW[p]; w,h=1600,900; s=Sheet(deep,7,1,w,h); y=70; f=1; Q=[]
+    c,deep=PALETTE[p]['snow'],PALETTE[p]['deep']; w,h=1600,900; s=Sheet(deep,7,1,w,h); y=70; f=1; Q=[]
     while y<h+60:
         xs=np.linspace(-60,w+60,15)[::f]; Q+=[(x,y+13*math.sin(x/210+1)+s.r.normal(0,3)) for x in xs]; y+=s.r.uniform(20,25); f=-f
     s.line(Q,34,c,.98,jit=1.5)
@@ -211,7 +211,7 @@ if __name__=='__main__':
     (ROOT/'lib/slots.json').write_text(json.dumps(S))
     for k in 'bauble star snowman ginger cane mitten bell gift'.split()+['stocking','reindeer']+'snowflake santahat wreath candle heart bird house cocoa tangerine fishbread'.split():
         for d in (0,1): s=Sheet(INK[d],11,d,160,160); orn(s,k,80,8,1.5); s.save('o-'+NAMES.get(k,k)+'-dark'*d,q=86)
-    for p in SNOW: snow(p)
+    for p in PALETTE: snow(p)
     s=Sheet('#26314f',5,1,200,200)
     for k in range(2): s.line([(100+(86+3*math.sin(3*a+k))*math.cos(a+k*2),100+(86+3*math.cos(2*a))*math.sin(a+k*2)) for a in np.linspace(0,6.7,24)],6,RED,.95)
     s.save('ring')

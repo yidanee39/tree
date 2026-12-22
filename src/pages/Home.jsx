@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Footer from '../components/Footer.jsx'
-import { myTrees } from '../lib/remember.js'
 import Tree from '../components/Tree.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go, linkOf } from '../lib/router.js'
@@ -13,7 +12,7 @@ const cleanCode = (v) => v.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)
 const randomCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('')
 
-export default function Home({ onCreated }) {
+export default function Home() {
   const dark = useDark()
   const [mode, setMode] = useState('start')
   const [style, setStyle] = useState('line')
@@ -35,8 +34,6 @@ export default function Home({ onCreated }) {
     setError('')
     try {
       await store.createTree({ code, style, name: name.trim(), password })
-      myTrees.set(code, true)
-      onCreated(code)
       go(code)
     } catch (err) {
       setError(messageOf(err))
@@ -91,7 +88,7 @@ export default function Home({ onCreated }) {
               </label>
               <label>비밀번호
                 <input type="password" value={password} maxLength={30} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder="6자 이상" />
-                <small>받은 편지를 읽을 때 써요. 다시 찾을 수 없으니 꼭 기억해 주세요.</small>
+                <small>다른 기기에서 편지를 읽을 때 써요. 다시 찾을 수 없으니 꼭 기억해 주세요.</small>
               </label>
               {error && <p className="error" role="alert">{error}</p>}
               <div className="row">

@@ -1,4 +1,5 @@
-/* 색도화지에 크레용으로 그린 느낌: 시간대마다 종이 색(--bg)이 바뀝니다. */
+/* 색도화지에 크레용으로 그린 느낌: 시간대마다 종이 색(--bg)이 바뀝니다.
+   --bg, --title, --snow 는 lib/palette.json 값으로 덮어씁니다. */
 :root {
   --navy: #26314f;
   --red: #b8402f;
@@ -7,10 +8,6 @@
   --title: #26343b;
   --snow: #f5f3ec;
 }
-[data-period='dawn'] { --bg: #5b5478; --title: #f7efe4; --snow: #ddd3e2; }
-[data-period='morning'] { --bg: #efdca6; --title: #33392c; --snow: #fcf8ec; }
-[data-period='afternoon'] { --bg: #e3a279; --title: #3d2018; --snow: #faead9; }
-[data-period='night'] { --bg: #26314f; --title: #f3efe2; --snow: #cbd2e4; }
 
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--bg); transition: background-color 2s; -webkit-text-size-adjust: 100%; }
