@@ -1,0 +1,14 @@
+{
+  "00": { "bg": "#1f2a47", "snow": "#c1c9df", "deep": "#a3adca", "title": "#f3efe2", "dark": true, "body": "moon", "x": 76, "y": 78, "sky": "stars" },
+  "02": { "bg": "#1a2033", "snow": "#b4bacb", "deep": "#959db4", "title": "#efece2", "dark": true, "body": "moon", "x": 84, "y": 56, "sky": "stars" },
+  "04": { "bg": "#3a3a66", "snow": "#cbc7e0", "deep": "#aca7ca", "title": "#f5efe6", "dark": true, "body": "moon", "x": 88, "y": 26, "sky": "stars" },
+  "06": { "bg": "#776390", "snow": "#e6d8e4", "deep": "#cbb7cd", "title": "#fff6ec", "dark": true, "body": null, "x": 0, "y": 0, "sky": "glow-06" },
+  "08": { "bg": "#f0c3a8", "snow": "#fdf1e8", "deep": "#f3d8c7", "title": "#4a2a22", "dark": false, "body": "sunrise", "x": 15, "y": 3, "sky": "glow-08" },
+  "10": { "bg": "#efdca6", "snow": "#fcf8ec", "deep": "#ece2c8", "title": "#33392c", "dark": false, "body": null, "x": 0, "y": 0, "sky": null },
+  "12": { "bg": "#bcd3d9", "snow": "#f5f3ec", "deep": "#dde4e3", "title": "#26343b", "dark": false, "body": null, "x": 0, "y": 0, "sky": null },
+  "14": { "bg": "#93bfd6", "snow": "#f3f5f1", "deep": "#cfe0e6", "title": "#1c313d", "dark": false, "body": null, "x": 0, "y": 0, "sky": null },
+  "16": { "bg": "#e3a279", "snow": "#faead9", "deep": "#efd2b8", "title": "#3d2018", "dark": false, "body": "sun", "x": 84, "y": 3, "sky": "glow-16" },
+  "18": { "bg": "#84506d", "snow": "#ecd7dd", "deep": "#d1b2c0", "title": "#fdf0ea", "dark": true, "body": null, "x": 0, "y": 0, "sky": "glow-18" },
+  "20": { "bg": "#3d4470", "snow": "#d0d2e6", "deep": "#b1b5d2", "title": "#f3efe6", "dark": true, "body": "moon", "x": 13, "y": 34, "sky": "stars" },
+  "22": { "bg": "#26314f", "snow": "#cbd2e4", "deep": "#aeb7d0", "title": "#f3efe2", "dark": true, "body": "moon", "x": 21, "y": 70, "sky": "stars" }
+}

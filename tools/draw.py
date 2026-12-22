@@ -70,7 +70,7 @@ class Sheet:
         Image.fromarray(im).save(ART/f'{name}.webp',quality=q,method=6); print(name,im.shape[1::-1],(ART/f'{name}.webp').stat().st_size//1024,'KB')
 def circ(x,y,rx,ry=None,n=9,a0=-1.6,ext=0): ry=ry or rx; return [(x+rx*math.cos(a0+i/n*(6.283+ext)),y+ry*math.sin(a0+i/n*(6.283+ext))) for i in range(n+(1 if ext else 0))]
 RED,OCH,BLU,PNK,BRN,CRM,GRN='#b8402f','#d99a2b','#3f6d96','#d98a86','#7d4f33','#f6efdf','#4b7a52'
-DK={'#a8683c':'#5f361c',RED:'#7d2a20',OCH:'#96631a',BLU:'#26486a',PNK:'#a4544f',BRN:'#51301d',CRM:'#8d8577',GRN:'#2e5038'}
+DK={'#a8683c':'#5f361c','#8b7258':'#51402f','#c9623a':'#7d3a1e','#e3c08f':'#8f6a3c','#e0852f':'#9a5316','#c98f4a':'#7a4d1c',RED:'#7d2a20',OCH:'#96631a',BLU:'#26486a',PNK:'#a4544f',BRN:'#51301d',CRM:'#8d8577',GRN:'#2e5038'}
 def orn(s,k,x,y,z=1.0):
     P=lambda L:[(x+a*z,y+b*z) for a,b in L]; ln=lambda L,c,w=5,p=1.05:s.line(P(L),w*z,c,p,jit=.5)
     pol=lambda L:np.vstack([curve([a,b]) for a,b in zip(P(L),P(L[1:]+L[:1]))])
@@ -88,13 +88,50 @@ def orn(s,k,x,y,z=1.0):
     if k=='bell': s.fill(P(circ(1,78,7)),BRN,6*z,.6,p=1); shape([(-6,14),(6,14),(17,28),(20,52),(32,71),(-32,72),(-20,52),(-17,28)],OCH,1.35,True); ln([(-22,60),(0,63),(23,59)],DK[OCH],3); ln([(0,17),(-15,9),(-17,21),(0,17),(15,8),(18,20),(0,17)],RED,5)
     if k=='gift': shape([(-29,30),(29,28),(28,80),(-28,81)],PNK,.1,True); ln([(1,29),(0,80)],CRM,8,1.2); ln([(-28,54),(28,53)],CRM,7,1.2); ln([(0,28),(-17,13),(-22,26),(0,28),(18,12),(23,25),(0,28)],RED,5.5)
     if k=='ginger': shape([(0,14),(15,22),(15,36),(9,44),(30,48),(30,60),(12,61),(20,88),(7,92),(0,76),(-7,92),(-20,88),(-12,61),(-30,60),(-30,48),(-9,44),(-15,36),(-15,22)],'#a8683c',.2); [ln([(a,b),(a+1.2,b+1)],CRM,4.5,1.2) for a,b in((-5,27),(6,27),(0,53),(0,64))]; ln([(-5,35),(0,38),(6,35)],CRM,3,1.1); ln([(-26,50),(-25,58)],CRM,3,1.1); ln([(26,50),(26,58)],CRM,3,1.1)
-    _more(s,k,shape,ln)
+    _more(s,k,shape,ln); _more2(s,k,x,y,z,P,shape,ln)
     if k=='snowman': c='#fffaf0'; shape(circ(0,68,22),c,w=8,p=1.2); shape(circ(0,33,15),c,w=7,p=1.2); ln([(-13,47),(0,51),(13,46),(13,63)],RED,7); [ln([(a,30),(a+1,31)],'#3a302c',4,1.2) for a in(-5,6)]; ln([(1,36),(13,38)],OCH,4,1.1); [ln([(0,b),(1,b+1)],'#3a302c',4,1.2) for b in(64,75)]
 def _more(s,k,shape,ln):
     if k=='stocking': shape([(-15,28),(17,28),(17,56),(14,68),(-6,84),(-26,86),(-32,74),(-24,64),(-13,58)],RED,1.2); shape([(-19,14),(21,13),(20,31),(-18,32)],'#fffaf0',.05,True); ln([(-13,43),(16,42)],CRM,5,1.2); ln([(-13,52),(15,51)],CRM,4,1.2)
     if k=='reindeer':
         for sd in (-1,1): ln([(sd*8,36),(sd*20,28),(sd*27,12)],BRN,5,1.2); ln([(sd*21,27),(sd*35,24)],BRN,4.5,1.2); ln([(sd*15,31),(sd*14,17)],BRN,4,1.2); shape([(sd*14,42),(sd*36,38),(sd*30,50),(sd*15,50)],'#a8683c',.2,w=6)
         shape([(0,32),(15,37),(17,52),(12,72),(0,88),(-12,72),(-17,52),(-15,37)],'#a8683c',.3); [ln([(sd*8,51),(sd*8+1,53)],'#2f221b',4.5,1.3) for sd in (-1,1)]; s_=circ(0,75,8); shape(s_,RED,w=6)
+def _more2(s,k,x,y,z,P,shape,ln):
+    W_='#fffaf0'; dab=lambda a,b,c,w:ln([(a,b),(a+1.2,b+1)],c,w,1.2)
+    if k=='snowflake':
+        for c,w in ((BLU,9),(W_,5)):
+            for i in range(6):
+                t=i*math.pi/3+math.pi/2; f=lambda r,o=0:(r*math.cos(t+o),48+r*math.sin(t+o)); ln([f(0),f(32)],c,w,1.1)
+                for o in (-.42,.42): ln([f(17),f(28,o)],c,w-1,1.1)
+    if k=='santahat':
+        shape([(-26,68),(-22,46),(-10,24),(6,15),(22,22),(33,42),(24,46),(20,42),(24,68)],RED,1.1,True); shape(circ(31,50,8.5),W_,w=6); shape([(-31,64),(28,63),(30,80),(-31,81)],W_,.05,True)
+    if k=='wreath':
+        ring=[(24*math.cos(a),48+24*math.sin(a)) for a in np.linspace(0,6.5,16)]; ln(ring,DK[GRN],19,1.0); ln(ring,GRN,14,.95)
+        for a in np.linspace(.3,6,17): r=24+5*math.sin(a*9); ln([(r*math.cos(a),48+r*math.sin(a)),((r+5)*math.cos(a+.22),48+(r+5)*math.sin(a+.22))],'#8db56f',3,.95)
+        for a in (.2,1.0,2.3,3.2,4.1,5.4): dab(24*math.cos(a),48+24*math.sin(a),RED,7)
+        ln([(0,71),(-17,62),(-18,80),(0,71),(17,62),(18,80),(0,71)],RED,6.5,1.2); ln([(-2,72),(-9,88)],RED,5,1.1); ln([(2,72),(9,88)],RED,5,1.1)
+    if k=='candle':
+        shape([(-26,78),(26,78),(18,90),(-18,90)],OCH,.05,True); shape([(-11,44),(11,43),(11,79),(-11,79)],W_,1.4,True); ln([(-7,47),(-6,58)],'#cfc4ab',3); ln([(0,43),(0,36)],'#4a3a33',2.6)
+        shape([(0,14),(8,27),(5,37),(-5,37),(-8,27)],OCH,1.5,w=6); ln([(0,26),(0,33)],'#fbe7a8',5,1.2); ln([(-20,74),(-14,71)],RED,5); ln([(14,71),(20,74)],GRN,5)
+    if k=='heart':
+        shape([(1.95*16*math.sin(t)**3,46-1.95*(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))) for t in np.linspace(0,6.1,34)],RED,hard=True); ln([(-20,32),(-22,40),(-19,48)],'#eab3a2',4.5,1.1)
+    if k=='bird':
+        ln([(-3,76),(-4,88)],BRN,3.2); ln([(6,76),(7,88)],BRN,3.2); shape([(16,52),(39,38),(41,52),(20,66)],'#8b7258',.2,w=7); shape([(-10,20),(8,24),(22,42),(24,60),(8,77),(-12,76),(-25,60),(-26,36)],'#8b7258',-.4)
+        shape([(-18,46),(-4,50),(2,64),(-6,75),(-20,68),(-25,56)],'#c9623a',.4,w=7); shape([(-25,37),(-38,42),(-25,46)],OCH,hard=True,w=5); dab(-13,35,'#2f221b',5.5); ln([(4,46),(14,54),(10,62)],DK['#8b7258'],3.5)
+    if k=='house':
+        shape([(12,20),(21,20),(21,40),(12,40)],BRN,1.5,True,w=6); shape([(-25,46),(25,46),(25,88),(-25,88)],'#e3c08f',.1,True); shape([(-34,51),(0,17),(34,51)],RED,.6,True); ln([(-32,49),(-16,33),(0,18),(17,34),(32,49)],W_,7,1.2)
+        shape([(-17,64),(-3,64),(-3,87),(-17,87)],BRN,1.5,True,w=6,o=2.4); shape([(5,60),(18,60),(18,73),(5,73)],'#f3cf6a' if s.dark else OCH,.1,True,w=5,o=2.4)
+    if k=='cocoa':
+        ln([(19,48),(36,48),(36,68),(17,72)],DK[BLU],9,1.1); ln([(19,48),(36,48),(36,68),(17,72)],BLU,5.5,1.1); shape([(-26,40),(22,40),(19,80),(12,88),(-16,88),(-23,80)],BLU,.15); shape(circ(-2,39,24,8),BRN,0,w=6)
+        for a,b in ((-13,35),(1,32),(11,37)): shape([(a-6,b-5),(a+6,b-5),(a+6,b+5),(a-6,b+5)],W_,.1,True,w=5,o=2)
+        ln([(-22,62),(-12,57),(-2,63),(8,57),(18,62)],W_,4,1.1); ln([(-10,25),(-6,19),(-10,13)],'#efe6d0' if s.dark else '#8d8577',2.6,.9)
+    if k=='tangerine':
+        shape(circ(0,56,31,27),'#e0852f',.4); ln([(-19,45),(-10,38)],'#f6c98a',5,1.1); [dab(a,b,DK['#e0852f'],2.6) for a,b in ((-12,62),(2,72),(13,60),(18,48),(-3,54),(7,44))]
+        ln([(0,31),(1,22)],BRN,4); shape([(2,27),(12,16),(29,17),(20,29)],GRN,.4,w=6)
+    if k=='fishbread':
+        c='#c98f4a'; shape([(-35,52),(-24,35),(-4,30),(12,40),(22,46),(37,32),(34,52),(38,72),(22,60),(10,68),(-6,75),(-25,69)],c,.2); d=DK[c]
+        ln([(-16,36),(-11,51),(-17,68)],d,3.4); dab(-25,48,'#2f221b',5.5); ln([(-33,57),(-27,59)],d,3)
+        for a in (-3,8): [ln([(a,b-5),(a+5,b),(a,b+5)],d,2.8) for b in (44,55,64)]
+        [ln([(26,b),(33,b+(b-52)*.35)],d,2.8) for b in (45,52,59)]; ln([(-6,32),(0,24),(8,37)],d,3)
 def star(s,x,y,R,w=8,c=OCH):
     a=[(-1.571+i*2.5133) for i in range(6)]; Q=[(x+R*math.cos(t)+s.r.normal(0,2),y+R*math.sin(t)+s.r.normal(0,2)) for t in a]
     for p,q in zip(Q,Q[1:]): s.line([p,q],w,c,.95,jit=.8)
@@ -157,14 +194,32 @@ def slots(preset,cand,n=20):
     pct=[[round(float(x)/W*100,2),round((float(y)-TOP)/(BOT-TOP)*100,2)] for x,y in k]
     return dict(slots=pct,decor=[NAMES.get(preset[i][0],preset[i][0]) for i in o])
 INK={0:'#d9d8cc',1:'#3a3f60'}  # 밝은 종이 / 어두운 종이의 중간색
-SNOW=dict(dawn=('#ddd3e2','#c6b9cf'),morning=('#fcf8ec','#ece2c8'),noon=('#f5f3ec','#dde4e3'),afternoon=('#faead9','#efd2b8'),night=('#cbd2e4','#aeb7d0'))
+PALETTE=json.loads((ROOT/'lib/palette.json').read_text())
 def snow(p):
-    c,deep=SNOW[p]; w,h=1600,900; s=Sheet(deep,7,1,w,h); y=70; f=1; Q=[]
+    c,deep=PALETTE[p]['snow'],PALETTE[p]['deep']; w,h=1600,900; s=Sheet(deep,7,1,w,h); y=70; f=1; Q=[]
     while y<h+60:
         xs=np.linspace(-60,w+60,15)[::f]; Q+=[(x,y+13*math.sin(x/210+1)+s.r.normal(0,3)) for x in xs]; y+=s.r.uniform(20,25); f=-f
     s.line(Q,34,c,.98,jit=1.5)
     yy,xx=np.mgrid[0:h,0:w].astype(np.float32); s.a=np.maximum(s.a,np.clip((yy-100-13*np.sin(xx/210+1))/50,0,1))  # 아래쪽 틈은 불투명하게
     t=np.clip((yy-h+160)/150,0,1)[...,None]; s.c=s.c*(1-t)+hexc(c)*t; s.save('snow-'+p,q=68)
+def glow(k,cols,n):
+    # 노을: 지평선에 가까울수록 촘촘해지는 가로 획
+    w,h=1600,640; s=Sheet(PALETTE[k]['bg'],int(k)+40,1,w,h)
+    for _ in range(n):
+        t=s.r.beta(1.15,2.6); y=h-20-t*(h-60); x=s.r.uniform(-60,w+20); l=s.r.uniform(110,360)*(1.1-t*.6); c=cols[min(len(cols)-1,int(np.clip(t*1.5+s.r.normal(0,.13),0,.99)*len(cols)))]
+        s.line([(x,y),(x+l*.35,y-s.r.uniform(2,9)),(x+l*.7,y+s.r.uniform(-4,5)),(x+l,y-s.r.uniform(0,8))],s.r.uniform(13,24),c,.80-t*.22,jit=1.0)
+    s.save('glow-'+k,q=74)
+def heaven():
+    for n,c,seed in (('sunrise','#dc5f38',4),('sun','#f7cd62',6)):
+        s=Sheet('#efdca6',seed,1,220,220); s.fill(circ(110,110,74),c,17,.66,ang=-.6,p=.98,passes=2,over=2.5); s.line(circ(110,110,77,n=14,ext=.5),7,c,.9,jit=1.6); s.save(n,q=84)
+    s=Sheet('#26314f',5,1,220,220); s.fill(circ(104,112,78),'#f6e6b4',9,.6,ang=.8,p=.98,passes=2,over=1); yy,xx=np.mgrid[0:220,0:220]; s.a*=np.clip((np.hypot(xx-123,yy-102)-73+fld(2.2,s.r,220,220)*1.4)/3,0,1).astype(np.float32); s.save('moon',q=84)
+    s=Sheet('#26314f',9,1,1600,900)
+    for _ in range(74):
+        x,y=s.r.uniform(10,1590),900*s.r.beta(1,1.5)*.86; r=s.r.uniform(3.5,13)
+        if r>9: [s.line([(x-a,y-b),(x+a,y+b)],4.6,'#f3e3b4',.95,jit=.3) for a,b in ((r,0),(0,r),(r*.6,r*.6))]
+        else: s.line([(x,y),(x+2,y+1)],min(r,7),'#efe4c6',.95,jit=.3)
+    s.save('stars',q=74)
+    glow('06',['#e79a86','#d98a9a','#a97fa6'],150); glow('08',['#f2a04e','#f0856a','#f3b9a4','#f6d29a'],210); glow('16',['#d8512f','#e9793f','#f0b04e','#d77a72'],270); glow('18',['#e8703f','#d95a5c','#a8567a'],200)
 if __name__=='__main__':
     S={}
     for name,fn in dict(line=A,fill=B,branch=C).items():
@@ -172,13 +227,13 @@ if __name__=='__main__':
             s,preset,cand=draft(fn,d); s.save(f'tree-{name}'+'-dark'*d,(TOP,BOT))
         S[name]=slots(preset,cand)
     (ROOT/'lib/slots.json').write_text(json.dumps(S))
-    for k in 'bauble star snowman ginger cane mitten bell gift'.split()+['stocking','reindeer']:
+    for k in 'bauble star snowman ginger cane mitten bell gift'.split()+['stocking','reindeer']+'snowflake santahat wreath candle heart bird house cocoa tangerine fishbread'.split():
         for d in (0,1): s=Sheet(INK[d],11,d,160,160); orn(s,k,80,8,1.5); s.save('o-'+NAMES.get(k,k)+'-dark'*d,q=86)
-    for p in SNOW: snow(p)
+    heaven()
+    for p in PALETTE: snow(p)
     s=Sheet('#26314f',5,1,200,200)
     for k in range(2): s.line([(100+(86+3*math.sin(3*a+k))*math.cos(a+k*2),100+(86+3*math.cos(2*a))*math.sin(a+k*2)) for a in np.linspace(0,6.7,24)],6,RED,.95)
     s.save('ring')
-    for d,c in ((0,'#26343b'),(1,'#f3efe2')): s=Sheet(INK[d],6,d,90,90); s.line([(45+28*math.cos(a),45+28*math.sin(a)) for a in np.linspace(0,6.8,14)],6,c,1); s.save('spot'+'-dark'*d)
     s=Sheet('#26314f',8,1,40,40); s.line([(16,20),(23,19)],17,'#ffffff',1.0); s.save('flake')
     r=np.random.default_rng(3); n=fld(1.0,r,400,400); a=(np.clip(np.abs(n)*6,0,22)).astype(np.uint8); v=np.where(n>0,255,0).astype(np.uint8)
     Image.fromarray(np.dstack([v,v,v,a])).save(ART/'paper.webp',quality=60)

@@ -1,18 +1,13 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import PALETTE from './palette.json'
 
-// 시간대 구간. start 시각부터 다음 구간 전까지 적용됩니다.
-export const PERIODS = [
-  { id: 'dawn', label: '새벽', start: 4 },
-  { id: 'morning', label: '오전', start: 7 },
-  { id: 'noon', label: '정오', start: 11 },
-  { id: 'afternoon', label: '오후', start: 14 },
-  { id: 'night', label: '밤', start: 18 },
-]
+// 한국 시간 기준으로 두 시간마다 바뀝니다. 색은 palette.json 의 "00", "02", ... "22" 에 있습니다.
+export const PERIODS = Object.keys(PALETTE).sort()
+export const colorsOf = (period) => PALETTE[period]
 
 export function periodAt(date = new Date()) {
-  const h = (date.getUTCHours() + 9) % 24 // 어디서 접속하든 한국 시간 기준
-  // 자정~새벽 4시는 전날 밤이 이어지는 것으로 봅니다.
-  return [...PERIODS].reverse().find((p) => h >= p.start)?.id ?? 'night'
+  const hour = (date.getUTCHours() + 9) % 24 // 어디서 접속하든 한국 시간
+  return String(hour - (hour % 2)).padStart(2, '0')
 }
 
 export function usePeriod() {
@@ -29,6 +24,13 @@ export function usePeriod() {
   return period
 }
 
-// 지금 화면에 적용된 시간대. 새벽과 밤에는 어두운 종이용 그림을 씁니다.
-export const PeriodContext = createContext('noon')
-export const useDark = () => ['dawn', 'night'].includes(useContext(PeriodContext))
+// 지금 화면에 적용된 시간대. 어두운 종이에는 밝은 크레용 그림을 씁니다.
+export const PeriodContext = createContext('12')
+export const useDark = () => PALETTE[useContext(PeriodContext)].dark
+
+// "12월 25일 0시" 처럼 한국 시간으로 읽기
+export function koreanTime(iso) {
+  const d = new Date(new Date(iso).getTime() + 9 * 3600_000)
+  const min = d.getUTCMinutes()
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${d.getUTCHours()}시${min ? ` ${min}분` : ''}`
+}

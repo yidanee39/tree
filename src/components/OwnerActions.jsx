@@ -3,6 +3,9 @@ import { linkOf } from '../lib/router.js'
 import { drawPicture } from '../lib/picture.js'
 import { PeriodContext, useDark } from '../lib/time.js'
 
+// 아이폰은 [이미지 저장]이 사진 앱이 아니라 파일 앱에 저장돼서 길게 누르는 방법을 알려 줍니다.
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+
 // 트리 주인에게만 보이는 버튼: 이미지로 저장하기, 공유하기
 export default function OwnerActions({ tree, code, page }) {
   const period = useContext(PeriodContext)
@@ -10,6 +13,7 @@ export default function OwnerActions({ tree, code, page }) {
   const [picture, setPicture] = useState(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
+  const [sendError, setSendError] = useState('')
   const dialog = useRef(null)
   const link = linkOf(code)
   const title = `${tree.name}의 트리`
@@ -17,23 +21,31 @@ export default function OwnerActions({ tree, code, page }) {
   useEffect(() => {
     if (!picture) return
     dialog.current?.showModal()
-    return () => URL.revokeObjectURL(picture)
+    // 닫자마자 지우면 저장이 끊길 수 있어서 넉넉히 기다렸다가 지웁니다.
+    return () => setTimeout(() => URL.revokeObjectURL(picture.url), 60_000)
   }, [picture])
 
   const save = async () => {
     setBusy(true)
     setNote('')
+    setSendError('')
     try {
-      const url = URL.createObjectURL(await drawPicture({ tree, code, page, period, dark }))
-      setPicture(url)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${title}.png`
-      a.click()
+      const blob = await drawPicture({ tree, code, page, period, dark })
+      const file = new File([blob], `${title}.png`, { type: 'image/png' })
+      setPicture({ file, url: URL.createObjectURL(file) })
     } catch {
       setNote('이미지를 만들지 못했어요. 잠시 뒤에 다시 눌러 주세요.')
     }
     setBusy(false)
+  }
+
+  const canSend = Boolean(picture && navigator.canShare?.({ files: [picture.file] }))
+  const send = async () => {
+    try {
+      await navigator.share({ files: [picture.file] })
+    } catch (e) {
+      if (e.name !== 'AbortError') setSendError('공유 창을 열지 못했어요. 이미지를 저장해서 보내 주세요.')
+    }
   }
 
   const share = async () => {
@@ -63,9 +75,15 @@ export default function OwnerActions({ tree, code, page }) {
       <small className="address">{link}</small>
       {picture && (
         <dialog ref={dialog} className="picture" onClose={() => setPicture(null)} aria-label="저장할 이미지">
-          <img src={picture} alt={title} />
-          <p>저장되지 않았다면 이미지를 길게 눌러 저장하세요.</p>
-          <button className="btn" onClick={() => dialog.current.close()}>닫기</button>
+          <img src={picture.url} alt={title} />
+          <p>{IS_IOS ? '사진 앱에 넣으려면 이미지를 길게 눌러 저장하세요.' : '저장이 안 되면 이미지를 길게 눌러 저장하세요.'}</p>
+          {sendError && <p className="error" role="alert">{sendError}</p>}
+          {/* 자동 다운로드는 막는 브라우저가 있어서, 사용자가 직접 누르는 진짜 링크로 둡니다. */}
+          <a className="btn" href={picture.url} download={picture.file.name}>이미지 저장</a>
+          <div className="links">
+            {canSend && <button className="link" onClick={send}>카톡·인스타로 보내기</button>}
+            <button className="link" onClick={() => dialog.current.close()}>닫기</button>
+          </div>
         </dialog>
       )}
     </>

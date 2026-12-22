@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
-import { PERIODS, PeriodContext } from '../lib/time.js'
+import { colorsOf, PERIODS, PeriodContext } from '../lib/time.js'
 import { art } from '../lib/art.js'
 
 function Snowfall() {
@@ -41,13 +41,37 @@ export default function Scene() {
   return <div className="scene" aria-hidden="true"><Snowfall /></div>
 }
 
-// 시간대별 눈밭을 겹쳐 두고 서서히 바꿉니다. 한 번이라도 보인 그림만 내려받습니다.
-export function Snow() {
+// 시간대별 그림을 겹쳐 두고 서서히 바꿉니다. 한 번이라도 보인 그림만 내려받습니다.
+function Layers({ className, imageOf }) {
   const period = useContext(PeriodContext)
   const [seen, setSeen] = useState([period])
   if (!seen.includes(period)) setSeen([...seen, period])
-  return PERIODS.filter((p) => seen.includes(p.id)).map((p) => (
-    <div key={p.id} className="snow" data-on={p.id === period} aria-hidden="true"
-      style={{ backgroundImage: `url(${art('snow-' + p.id)})` }} />
+  return PERIODS.filter((p) => seen.includes(p) && imageOf(p)).map((p) => (
+    <div key={p} className={className} data-on={p === period} style={{ backgroundImage: `url(${art(imageOf(p))})` }} />
   ))
+}
+
+// 지평선 위 하늘: 노을이나 별, 그리고 시간에 따라 떠오르고 지는 해와 달
+function Sky() {
+  const { body, x, y } = colorsOf(useContext(PeriodContext))
+  return (
+    <div className="sky">
+      <Layers className="sky-layer" imageOf={(p) => colorsOf(p).sky} />
+      <div className="orbit">
+        {['sunrise', 'sun', 'moon'].map((name) => (
+          <img key={name} src={art(name)} alt="" data-on={name === body} style={body ? { left: `${x}%`, bottom: `${y}%` } : { left: name === 'moon' ? '88%' : '84%', bottom: '-20%' }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// 눈밭과 그 뒤의 하늘. 눈밭이 해를 가려서 지평선이 됩니다.
+export function Snow() {
+  return (
+    <div className="horizon" aria-hidden="true">
+      <Sky />
+      <Layers className="snow" imageOf={(p) => 'snow-' + p} />
+    </div>
+  )
 }
