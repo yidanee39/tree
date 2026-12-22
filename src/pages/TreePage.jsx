@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import OwnerActions from '../components/OwnerActions.jsx'
-import Footer, { WHISPER } from '../components/Footer.jsx'
+import Footer from '../components/Footer.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
@@ -54,12 +54,14 @@ export default function TreePage({ code }) {
 
   const show = (m) => { setStep(m); setError('') }
 
+  const [, tick] = useState(0)
   const opensLater = tree && Date.now() < Date.parse(tree.openAt)
   useEffect(() => {
-    if (!tree?.owner) return
+    if (!tree) return
     const wait = Date.parse(tree.openAt) - Date.now()
     if (wait <= 0 || wait > 86400_000 * 20) return
-    const t = setTimeout(load, wait + 1000) // 열리는 순간 편지를 받아 옵니다
+    // 크리스마스가 되는 순간 다시 그려서 체크박스를 숨기고, 잠긴 편지를 받아 옵니다.
+    const t = setTimeout(() => { tick((n) => n + 1); load() }, wait + 300)
     return () => clearTimeout(t)
   }, [tree, load])
 
@@ -294,7 +296,6 @@ export default function TreePage({ code }) {
             </>
           )}
         </div>
-        <p className="whisper">{WHISPER}</p>
         <Footer />
       </section>
     </main>

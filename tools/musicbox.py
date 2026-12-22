@@ -72,13 +72,14 @@ def render(tune, chords, beats, bpm, up, shift):
     for c in (L, R):
         ir = rng.standard_normal(n) * env; ir = np.convolve(ir, np.ones(9) / 9, 'same'); ir /= np.sqrt((ir ** 2).sum())
         w = c + .20 * fftconvolve(c, ir)[:len(c)]
-        loop = w[:total].copy(); loop[:tail] += w[total:]  # 끝의 울림을 앞에 겹쳐 이음매를 없앤다
-        out.append(np.concatenate([loop, loop[:SR // 2]]))
-    y = np.stack(out, 1); return y / np.abs(y).max() * .7, total / SR
+        end = total + int(SR * 2.5); w = w[:end].copy(); f = SR * 2  # 마지막 울림이 자연스럽게 사라진 뒤 처음으로 돌아간다
+        w[-f:] *= np.linspace(1, 0, f) ** 1.5
+        out.append(w)
+    y = np.stack(out, 1); return y / np.abs(y).max() * .8, len(y) / SR
 
 if __name__ == '__main__':
     for name, song in SONGS.items():
         y, dur = render(**song)
         wavfile.write(f'/tmp/{name}.wav', SR, (y * 32767).astype(np.int16))
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'/tmp/{name}.wav', '-b:a', '96k', str(OUT / f'{name}.mp3')], check=True)
-        print(name, '반복 길이', round(dur, 4), '초')
+        print(name, '길이', round(dur, 4), '초')

@@ -19,6 +19,9 @@ export default function App() {
     root.style.setProperty('--snow', snow)
     root.style.setProperty('--title', title)
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg)
+    // 처음 색은 바로 보여 주고, 그다음부터 서서히 바꿉니다.
+    const t = setTimeout(() => root.classList.add('ready'), 100)
+    return () => clearTimeout(t)
   }, [period])
 
   const vars = { '--ring': `url(${art('ring')})`, '--paper': `url(${art('paper')})` }
