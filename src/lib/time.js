@@ -10,7 +10,7 @@ export const PERIODS = [
 ]
 
 export function periodAt(date = new Date()) {
-  const h = date.getHours()
+  const h = (date.getUTCHours() + 9) % 24 // 어디서 접속하든 한국 시간 기준
   // 자정~새벽 4시는 전날 밤이 이어지는 것으로 봅니다.
   return [...PERIODS].reverse().find((p) => h >= p.start)?.id ?? 'night'
 }
@@ -18,8 +18,13 @@ export function periodAt(date = new Date()) {
 export function usePeriod() {
   const [period, setPeriod] = useState(() => periodAt())
   useEffect(() => {
-    const t = setInterval(() => setPeriod(periodAt()), 30_000)
-    return () => clearInterval(t)
+    const update = () => setPeriod(periodAt())
+    const t = setInterval(update, 30_000)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', update)
+    }
   }, [])
   return period
 }

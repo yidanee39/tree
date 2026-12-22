@@ -107,7 +107,7 @@ def A(s):  # 한 줄로 이어 그린 트리
     s.line([(392,1120),(388,1180),(394,1238)],22,BRN,.9); s.line([(412,1122),(414,1236)],17,BRN,.8)
     s.line(Q[:-1],19,g[0],.92,jit=2)
     star(s,396,352,42,9)
-    q=curve(Q[:-1]); return [p for p in q[::6] if 455<p[1]<1092]
+    q=curve(Q[:-1]); return [('bauble',385,528),('star',330,628),('mitten',490,628),('cane',262,744),('bell',430,730),('gift',560,818),('snowman',300,846),('ginger',190,955),('bauble',452,944),('star',610,1026),('mitten',330,1064)],[p for p in q[::6] if 455<p[1]<1092]
 def B(s):  # 색종이처럼 큼직한 면
     g=G[s.dark]
     s.fill([(362,1090),(420,1088),(424,1240),(358,1242)],BRN,16,.75,ang=1.5,passes=2)
@@ -115,7 +115,7 @@ def B(s):  # 색종이처럼 큼직한 면
     for poly,c,a in T: s.fill(poly,c,26,.74,ang=a,p=.93,passes=2,over=5)
     star(s,390,366,40,12)
     P=[curve(list(p)+[p[0]]).astype(np.float32) for p,_,_ in T]
-    return [np.array([x,y],float) for x in range(60,730,10) for y in range(440,1080,10) if max(cv2.pointPolygonTest(p,(float(x),float(y+46)),True) for p in P)>26]
+    return [('bauble',392,500),('star',330,570),('ginger',462,560),('mitten',300,724),('snowman',420,738),('cane',540,770),('gift',206,960),('bell',330,980),('bauble',462,990),('star',590,1004)],[np.array([x,y],float) for x in range(60,730,10) for y in range(440,1080,10) if max(cv2.pointPolygonTest(p,(float(x),float(y+46)),True) for p in P)>26]
 def C(s):  # 성긴 가지에 색연필
     g=G[s.dark]; s.line([(392,392),(388,620),(396,860),(390,1090),(393,1244)],11,BRN,.95,jit=2); s.line([(398,860),(401,1240)],9,BRN,.85)
     n=10; tips=[]
@@ -132,15 +132,30 @@ def C(s):  # 성긴 가지에 색연필
                     s.line([cc[k],cc[k]+np.array([math.cos(a)*l,math.sin(a)*l+4])],5,g[int(s.r.choice([0,0,1,2]))],.82,jit=.4)
                 k+=int(s.r.integers(4,7))
     star(s,392,366,38,7)
-    return [p for c in tips for p in c[int(len(c)*.3):int(len(c)*.93)][::4] if p[1]<1090]
+    pre=[(k,*(tips[i][int(len(tips[i])*f)]+[0,3])) for k,(i,f) in zip(['bauble','star','mitten','cane','ginger','bell','gift','snowman','bauble','star'],[(1,.8),(4,.75),(7,.86),(10,.8),(8,.5),(11,.9),(14,.86),(15,.5),(17,.62),(16,.42)])]
+    return pre,[p for c in tips for p in c[int(len(c)*.3):int(len(c)*.93)][::4] if p[1]<1090]
 
+def draft_snow(s,y0,wv=14):
+    c='#f3f1ea' if not s.dark else '#c9d0e2'; y=y0; f=1; Q=[]
+    while y<H+30:
+        xs=np.linspace(-40,W+40,9)[::f]; yy=[y+wv*math.sin(x/170+y0)+s.r.normal(0,3) for x in xs]; Q+=list(zip(xs,yy)); y+=s.r.uniform(19,25); f=-f
+    s.line(Q,34,c,.98,jit=1.5); 
+def draft(fn,dark):
+    # 확정한 시안과 난수 순서까지 똑같이 맞춰서 획 하나하나가 시안과 같게 나온다
+    s=Sheet(INK[dark],ord(fn.__name__),dark); fld(1.0,s.r,W,H); draft_snow(s,1190)
+    s.c[:]=s.paper; s.a[:]=0; preset,cand=fn(s); return s,preset,cand
 TOP,BOT=290,1260  # 그림에서 트리가 차지하는 세로 범위
-def slots(cand,n=20):
-    # 이미 고른 자리에서 가장 먼 자리를 차례로 고른다: 앞 번호부터 달아도 고르게 퍼진다
-    c=np.array(cand)/[80,98]; k=[int(np.argmin(np.hypot(*(np.array(cand)-[392,800]).T)))]
-    while len(k)<n: d=np.min([np.hypot(*(c-c[i]).T) for i in k],0); k.append(int(np.argmax(d)))
-    m=min(np.hypot(*(c[a]-c[b])) for a in k for b in k if a<b); print('  간격',round(m,2))
-    return [[round(cand[i][0]/W*100,2),round((cand[i][1]-TOP)/(BOT-TOP)*100,2)] for i in k]
+NAMES=dict(ginger='gingerbread',cane='candycane')
+def slots(preset,cand,n=20):
+    # 시안에 있던 자리를 먼저 쓰고, 나머지는 가장 빈 곳부터 채운다. 앞 번호부터 달아도 고르게 퍼지게 순서를 정한다
+    sc=np.array([80,98]); far=lambda P,k:int(np.argmax(np.min([np.hypot(*((P-q)/sc).T) for q in k],0)))
+    P=np.array([[x,y] for _,x,y in preset],float); o=[int(np.argmin(np.hypot(*(P-[392,800]).T)))]
+    while len(o)<len(P): o.append(far(P,[P[i] for i in o]))
+    k=[P[i] for i in o]; C=np.array(cand)
+    while len(k)<n: k.append(C[far(C,k)])
+    print('  간격',round(min(np.hypot(*((a-b)/sc)) for i,a in enumerate(k) for b in k[:i]),2))
+    pct=[[round(float(x)/W*100,2),round((float(y)-TOP)/(BOT-TOP)*100,2)] for x,y in k]
+    return dict(slots=pct,decor=[NAMES.get(preset[i][0],preset[i][0]) for i in o])
 INK={0:'#d9d8cc',1:'#3a3f60'}  # 밝은 종이 / 어두운 종이의 중간색
 SNOW=dict(dawn=('#ddd3e2','#c6b9cf'),morning=('#fcf8ec','#ece2c8'),noon=('#f5f3ec','#dde4e3'),afternoon=('#faead9','#efd2b8'),night=('#cbd2e4','#aeb7d0'))
 def snow(p):
@@ -154,11 +169,11 @@ if __name__=='__main__':
     S={}
     for name,fn in dict(line=A,fill=B,branch=C).items():
         for d in (0,1):
-            s=Sheet(INK[d],ord(fn.__name__),d); cand=fn(s); s.save(f'tree-{name}'+'-dark'*d,(TOP,BOT))
-        S[name]=slots(cand)
+            s,preset,cand=draft(fn,d); s.save(f'tree-{name}'+'-dark'*d,(TOP,BOT))
+        S[name]=slots(preset,cand)
     (ROOT/'lib/slots.json').write_text(json.dumps(S))
     for k in 'bauble star snowman ginger cane mitten bell gift'.split()+['stocking','reindeer']:
-        for d in (0,1): s=Sheet(INK[d],11,d,160,160); orn(s,k,80,8,1.5); s.save('o-'+dict(ginger='gingerbread',cane='candycane').get(k,k)+'-dark'*d,q=86)
+        for d in (0,1): s=Sheet(INK[d],11,d,160,160); orn(s,k,80,8,1.5); s.save('o-'+NAMES.get(k,k)+'-dark'*d,q=86)
     for p in SNOW: snow(p)
     s=Sheet('#26314f',5,1,200,200)
     for k in range(2): s.line([(100+(86+3*math.sin(3*a+k))*math.cos(a+k*2),100+(86+3*math.cos(2*a))*math.sin(a+k*2)) for a in np.linspace(0,6.7,24)],6,RED,.95)

@@ -2,17 +2,17 @@ import { useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go, linkOf } from '../lib/router.js'
-import { KINDS } from '../components/Ornament.jsx'
-import { TREES } from '../lib/slots.js'
+import { decorOf, TREES } from '../lib/slots.js'
 import { art } from '../lib/art.js'
+import { useDark } from '../lib/time.js'
 import { isDemo, isValidCode, messageOf, store } from '../lib/store.js'
 
-const DECOR = KINDS.map((kind, i) => ({ id: kind, kind, slot: i, nickname: '' }))
 const cleanCode = (v) => v.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)
 const randomCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('')
 
 export default function Home({ onCreated }) {
+  const dark = useDark()
   const [mode, setMode] = useState('start')
   const [style, setStyle] = useState('line')
   const [name, setName] = useState('')
@@ -57,29 +57,23 @@ export default function Home({ onCreated }) {
   return (
     <main className="layout">
       <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1></header>
-      <section className="stage"><Tree style={style} ornaments={DECOR} /></section>
+      <section className="stage"><Tree style={style} ornaments={decorOf(style)} /></section>
       <section className="ground"><Snow />
         <div className="panel">
           {mode === 'start' && (
-            <>
-              <button className="btn" onClick={() => show('style')}>내 트리 만들기</button>
-              <button className="btn quiet" onClick={() => show('find')}>코드로 트리 찾아가기</button>
-              {isDemo && <button className="link" onClick={() => go('sample')}>예시 트리 구경하기</button>}
-            </>
-          )}
-          {mode === 'style' && (
             <>
               <p>어떤 트리를 세울까요?</p>
               <div className="styles" role="radiogroup" aria-label="트리 모양">
                 {Object.entries(TREES).map(([id, label]) => (
                   <button key={id} role="radio" aria-checked={id === style} onClick={() => setStyle(id)}>
-                    <img src={art('tree-' + id)} alt="" /><span>{label}</span>
+                    <img src={art(`tree-${id}${dark ? '-dark' : ''}`)} alt="" /><span>{label}</span>
                   </button>
                 ))}
               </div>
-              <div className="row">
-                <button className="btn quiet" onClick={() => show('start')}>뒤로</button>
-                <button className="btn" onClick={() => show('create')}>이 트리로 하기</button>
+              <button className="btn" onClick={() => show('create')}>이 트리로 만들기</button>
+              <div className="links">
+                <button className="link" onClick={() => show('find')}>코드로 트리 찾아가기</button>
+                {isDemo && <button className="link" onClick={() => go('sample')}>예시 트리 구경하기</button>}
               </div>
             </>
           )}
@@ -98,7 +92,7 @@ export default function Home({ onCreated }) {
               </label>
               {error && <p className="error" role="alert">{error}</p>}
               <div className="row">
-                <button type="button" className="btn quiet" onClick={() => show('style')}>뒤로</button>
+                <button type="button" className="btn quiet" onClick={() => show('start')}>뒤로</button>
                 <button className="btn" disabled={busy}>{busy ? '만드는 중' : '트리 만들기'}</button>
               </div>
             </form>

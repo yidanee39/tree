@@ -88,7 +88,7 @@ function demoStore() {
       const t = find(code)
       const taken = new Set(t.ornaments.map((o) => o.slot))
       while (taken.has(slot)) slot++
-      const o = { id: String(Date.now()), slot, kind, nickname }
+      const o = { id: `${Date.now()}-${slot}`, slot, kind, nickname }
       t.ornaments.push({ ...o, letter })
       save()
       return o

@@ -9,6 +9,8 @@ npm install
 npm run dev
 ```
 
+Node 20.19 이상이 필요합니다. `git pull` 뒤에 `Failed to resolve import` 오류가 나면 `npm install` 을 다시 실행하세요.
+
 `npm run demo` 로 켜면 DB 없이 그 브라우저에만 저장하는 미리보기 모드로 동작합니다. 예시 트리는 `/tree/?sample` (비밀번호 `santa1`)입니다.
 
 ## Supabase 연결
@@ -23,7 +25,7 @@ npm run dev
 
 | 바꿀 것 | 파일 |
 | --- | --- |
-| 시간대 구간 | `src/lib/time.js` |
+| 시간대 구간 (한국 시간 기준) | `src/lib/time.js` |
 | 시간대별 종이 색과 글자색 | `src/styles.css` 의 `[data-period]` |
 | 그림 (트리 3종, 오너먼트 10종, 눈밭) | `tools/draw.py` (고친 뒤 실행하면 `src/art` 와 오너먼트 자리 `slots.json` 이 새로 만들어짐) |
 
