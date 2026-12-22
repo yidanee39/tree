@@ -31,7 +31,6 @@ export function useDrag({ treeRef, draft, put, setDraft }) {
       const dx = ev.clientX - sx, dy = ev.clientY - sy
       if (!on) {
         if (Math.hypot(dx, dy) < 8) return
-        if (touch && Math.abs(dx) > Math.abs(dy)) return end() // 옆으로 밀면 목록 넘기기
         on = true
         setHeld(true)
       }

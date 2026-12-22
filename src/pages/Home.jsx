@@ -55,7 +55,7 @@ export default function Home() {
   }
 
   return (
-    <main className="layout">
+    <main className="layout" data-step={mode}>
       <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1><p>{WHISPER}</p></header>
       <section className="stage"><Tree style={style} ornaments={decorOf(style)} /></section>
       <section className="ground"><Snow />
@@ -70,7 +70,7 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              <button className="btn" onClick={() => show('create')}>이 트리로 만들기</button>
+              <button className="btn stick" onClick={() => show('create')}>이 트리로 만들기</button>
               <div className="links">
                 <button className="link" onClick={() => show('find')}>코드로 트리 찾아가기</button>
                 {isDemo && <button className="link" onClick={() => go('sample')}>예시 트리 구경하기</button>}
@@ -91,7 +91,7 @@ export default function Home() {
                 <small>다른 기기에서 편지를 읽을 때 써요. 다시 찾을 수 없으니 꼭 기억해 주세요.</small>
               </label>
               {error && <p className="error" role="alert">{error}</p>}
-              <div className="row">
+              <div className="row stick">
                 <button type="button" className="btn quiet" onClick={() => show('start')}>뒤로</button>
                 <button className="btn" disabled={busy}>{busy ? '만드는 중' : '트리 만들기'}</button>
               </div>
