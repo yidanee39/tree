@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { linkOf } from '../lib/router.js'
+import { useLock } from '../lib/lock.js'
 import { drawPicture } from '../lib/picture.js'
 import { PeriodContext, useDark } from '../lib/time.js'
 
@@ -15,6 +16,9 @@ export default function OwnerActions({ tree, code, page }) {
   const [note, setNote] = useState('')
   const [sendError, setSendError] = useState('')
   const dialog = useRef(null)
+  const once = useLock()
+  const onceShare = useLock()
+  const savedAt = useRef(0)
   const link = linkOf(code)
   const title = `${tree.name}의 트리`
 
@@ -68,8 +72,8 @@ export default function OwnerActions({ tree, code, page }) {
   return (
     <>
       <div className="row">
-        <button className="btn quiet wide" onClick={save} disabled={busy}>{busy ? '그리는 중' : '이미지로 저장하기'}</button>
-        <button className="btn" onClick={share}>공유하기</button>
+        <button className="btn quiet wide" onClick={() => once(save)} disabled={busy}>{busy ? '그리는 중' : '이미지로 저장하기'}</button>
+        <button className="btn" onClick={() => onceShare(share)}>공유하기</button>
       </div>
       <p role="status" className="note">{note}</p>
       <small className="address">{link}</small>
@@ -79,9 +83,12 @@ export default function OwnerActions({ tree, code, page }) {
           <p>{IS_IOS ? '사진 앱에 넣으려면 이미지를 길게 눌러 저장하세요.' : '저장이 안 되면 이미지를 길게 눌러 저장하세요.'}</p>
           {sendError && <p className="error" role="alert">{sendError}</p>}
           {/* 자동 다운로드는 막는 브라우저가 있어서, 사용자가 직접 누르는 진짜 링크로 둡니다. */}
-          <a className="btn" href={picture.url} download={picture.file.name}>이미지 저장</a>
+          <a className="btn" href={picture.url} download={picture.file.name} onClick={(e) => {
+            if (Date.now() - savedAt.current < 2000) return e.preventDefault() // 연타해도 한 장만
+            savedAt.current = Date.now()
+          }}>이미지 저장</a>
           <div className="links">
-            {canSend && <button className="link" onClick={send}>카톡·인스타로 보내기</button>}
+            {canSend && <button className="link" onClick={() => onceShare(send)}>카톡·인스타로 보내기</button>}
             <button className="link" onClick={() => dialog.current.close()}>닫기</button>
           </div>
         </dialog>
