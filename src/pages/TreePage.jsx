@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import OwnerActions from '../components/OwnerActions.jsx'
 import Maker from '../components/Maker.jsx'
+import Christmas from '../components/Christmas.jsx'
 import LetterModal from '../components/LetterModal.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
@@ -9,6 +10,7 @@ import { go } from '../lib/router.js'
 import { freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
 import { koreanTime } from '../lib/time.js'
 import { useDrag, useSwipe } from '../lib/gesture.js'
+import { isChristmas, useChristmas } from '../lib/christmas.js'
 import { useLock } from '../lib/lock.js'
 import { forget, remember } from '../lib/mine.js'
 import { messageOf, store } from '../lib/store.js'
@@ -76,6 +78,8 @@ export default function TreePage({ code }) {
     return () => clearTimeout(t)
   }, [tree, load])
 
+  // 편지를 쓰거나 읽는 중에는 끼어들지 않습니다. 주인에게는 자기 트리마다 한 번씩 보여 줍니다.
+  const [lit, unlight, relight] = useChristmas(owner ? code : 'guest', Boolean(tree) && !choosing && !openedId && mode !== 'unlock')
   const treeRef = useRef(null)
   const put = (next) => {
     if (isFull(ornaments, page)) return setError('이 그루는 다 찼어요. 다른 그루로 넘겨서 달아 주세요.')
@@ -185,6 +189,7 @@ export default function TreePage({ code }) {
           page={page}
           justHung={justHung}
           onOpen={choosing ? null : open}
+          onStar={!choosing && isChristmas() ? relight : null}
           draft={choosing && (drag.held || draft?.page === page) ? draft : null}
           drag={drag}
         />
@@ -296,6 +301,9 @@ export default function TreePage({ code }) {
         </div>
         <Maker />
       </section>
+      {lit && (owner && ornaments.length
+        ? <Christmas style={tree.style} ornaments={ornaments} line={`${tree.name}님에게 온 편지 ${ornaments.length}통이 모두 열렸어요.`} button="편지 읽기" onGo={() => open(ornaments[0])} onClose={unlight} />
+        : <Christmas style={tree.style} ornaments={ornaments} line={`${tree.name}님의 트리에 불이 켜졌어요.`} button="트리 보러 가기" onClose={unlight} />)}
       {opened && <LetterModal ornament={opened} to={tree.name} owner={owner} onMove={move} onClose={() => setOpenedId(null)} />}
     </main>
   )

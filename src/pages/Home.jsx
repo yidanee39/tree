@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import Maker from '../components/Maker.jsx'
+import Christmas from '../components/Christmas.jsx'
 import Tree from '../components/Tree.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go, linkOf } from '../lib/router.js'
 import { decorOf, TREES } from '../lib/slots.js'
 import { art } from '../lib/art.js'
 import { useDark } from '../lib/time.js'
+import { isChristmas, useChristmas } from '../lib/christmas.js'
 import { useLock } from '../lib/lock.js'
 import { myTrees } from '../lib/mine.js'
 import { isDemo, isValidCode, messageOf, store } from '../lib/store.js'
@@ -27,6 +29,7 @@ export default function Home() {
 
   const [mine] = useState(myTrees)
   const once = useLock()
+  const [lit, unlight, relight] = useChristmas('guest', mode === 'start')
 
   const show = (m) => { setMode(m); setError('') }
 
@@ -65,7 +68,7 @@ export default function Home() {
   return (
     <main className="layout" data-step={mode}>
       <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1><p>이 트리 위로 해가 뜨고, 노을이 지고, 밤이 내려요</p></header>
-      <section className="stage"><Tree style={style} ornaments={decorOf(style)} /></section>
+      <section className="stage"><Tree style={style} ornaments={decorOf(style)} onStar={isChristmas() ? relight : null} /></section>
       <section className="ground"><Snow />
         <div className="panel">
           {mode === 'start' && (
@@ -131,6 +134,7 @@ export default function Home() {
         </div>
         <Maker />
       </section>
+      {lit && <Christmas style={style} ornaments={decorOf(style)} line="오늘 트리를 세워도 늦지 않았어요." button="트리 세우기" onClose={unlight} />}
     </main>
   )
 }

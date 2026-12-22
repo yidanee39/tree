@@ -3,7 +3,7 @@ import { colorsOf, PERIODS, PeriodContext } from '../lib/time.js'
 import MusicBox from './MusicBox.jsx'
 import { art } from '../lib/art.js'
 
-function Snowfall() {
+export function Snowfall() {
   const ref = useRef(null)
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return

@@ -134,6 +134,35 @@ html:not(.keys) :is(.letter, .letter *, .hung):focus-visible, .letter:focus-visi
 @keyframes unfold { from { opacity: 0; transform: perspective(700px) rotateX(-70deg); } }
 @keyframes swing { 0% { rotate: 0deg; translate: 0 -30px; opacity: 0; } 25% { translate: 0; opacity: 1; rotate: 14deg; } 50% { rotate: -9deg; } 75% { rotate: 4deg; } 100% { rotate: 0deg; } }
 
+/* ---------- 크리스마스 당일: 트리에 불이 켜지는 장면 ---------- */
+.star { position: absolute; left: 50.8%; top: 6.4%; width: 14%; aspect-ratio: 1; margin: -7% 0 0 -7%; padding: 0; border: 0; border-radius: 50%; background: none; }
+.xmas { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--paper) 0 0 / 200px, #1b2440; color: var(--navy); cursor: pointer; }
+.xmas[open] { display: flex; flex-direction: column; }
+.xmas:focus-visible { outline: none; }
+.xmas::backdrop { background: #1b2440; }
+.xmas-sky { position: absolute; inset: 0 0 24%; background: center bottom / max(100%, 800px) auto no-repeat; opacity: .8; }
+.xmas .snowfall { position: absolute; inset: 0; }
+.xmas h2 { position: relative; z-index: 2; margin: calc(clamp(18px, 5svh, 48px) + env(safe-area-inset-top)) auto 0; --cell: min(16.5vw, 9.2svh, 84px); }
+.merry { display: flex; justify-content: center; }
+.merry i { margin: 0 calc(var(--cell) * -.035); width: var(--cell); height: var(--cell); animation: write .34s var(--wait) ease-out both; }
+.xmas-stage { position: relative; z-index: 1; flex: 1; min-height: 0; container-type: size; margin-top: 10px; }
+.xmas .tree-art { animation: lamp 1.8s .9s both; }
+.xmas .hung { animation: lamp .6s var(--wait) both, sway 6s var(--sway) infinite ease-in-out; }
+.light { position: absolute; width: 13%; aspect-ratio: 1; margin: -6.5% 0 0 -6.5%; background: center / 46%, center / 100%; background-repeat: no-repeat; animation: light .5s var(--wait) both, twinkle 3.4s calc(var(--wait) + .6s) infinite ease-in-out; }
+.rays { position: absolute; left: 50.8%; top: 6.4%; width: 34%; margin: -17% 0 0 -17%; animation: shine .8s .5s ease-out both; }
+.xmas-ground { position: relative; margin-top: -26px; padding: 74px 24px calc(28px + env(safe-area-inset-bottom)); background: center top / max(100%, 800px) auto no-repeat; }
+.xmas-ground::before { content: ''; position: absolute; inset: 60px 0 0; background: linear-gradient(transparent, #cbd2e4 50px); }
+.xmas-end { position: relative; z-index: 2; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; text-align: center; animation: fade .7s 3.9s both; }
+.xmas-end p { font-size: 17px; }
+.is-skipped :is(.merry i, .rays, .tree-art, .xmas-end) { animation: none; }
+.is-skipped .hung { animation: sway 6s var(--sway) infinite ease-in-out; }
+.is-skipped .light { animation: twinkle 3.4s var(--wait) infinite ease-in-out; }
+@keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
+@keyframes lamp { from { opacity: .16; } }
+@keyframes light { from { opacity: 0; scale: .3; } }
+@keyframes twinkle { 50% { opacity: .68; } }
+@keyframes shine { from { opacity: 0; scale: .5; } }
+
 .picture { margin: auto; width: min(400px, 100vw - 32px); max-height: calc(100dvh - 32px); padding: 14px; border: 0; border-radius: 8px; background: #fff; color: var(--navy); }
 .picture[open] { display: flex; flex-direction: column; gap: 12px; }
 .picture::backdrop { background: #10162ab3; }
@@ -141,6 +170,7 @@ html:not(.keys) :is(.letter, .letter *, .hung):focus-visible, .letter:focus-visi
 .picture p { font-size: 14px; }
 .picture .btn { flex: none; }
 
+.demo button { border: 0; background: none; padding: 0; text-decoration: underline; }
 .demo { position: relative; z-index: 3; padding: 6px 12px; background: #171c2e; color: #fff; font-size: 13px; text-align: center; }
 
 /* 아주 낮은 화면(작은 휴대폰)에서는 제목을 줄여 버튼과 체크박스 자리를 냅니다. */
