@@ -89,10 +89,11 @@ export default function Home() {
               </label>
               <label>트리 코드
                 <input value={code} onChange={(e) => setCode(cleanCode(e.target.value))} autoCapitalize="none" spellCheck="false" autoComplete="off" />
-                <small>친구들이 들어올 주소예요: {linkOf(code || '코드')}</small>
+                <small>영문 소문자, 숫자, 하이픈(-)으로 4~20자까지 쓸 수 있어요. 내 트리를 다시 찾을 때 필요하니 꼭 기억해 주세요.</small>
+                <small>친구 초대 주소: {linkOf(code || '코드').replace(/^https?:\/\//, '')}</small>
               </label>
               <label>비밀번호
-                <input type="password" value={password} maxLength={30} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder="6자 이상" />
+                <input type="password" value={password} maxLength={30} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder="6~30자" />
                 <small>다른 기기에서 편지를 읽을 때 써요. 다시 찾을 수 없으니 꼭 기억해 주세요.</small>
               </label>
               {error && <p className="error" role="alert">{error}</p>}
