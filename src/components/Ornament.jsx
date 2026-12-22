@@ -2,6 +2,8 @@ import { art } from '../lib/art.js'
 import { useDark } from '../lib/time.js'
 
 export const ORNAMENTS = {
+  fishbread: '붕어빵',
+  tangerine: '귤',
   bauble: '구슬',
   star: '별',
   snowman: '눈사람',
@@ -20,8 +22,6 @@ export const ORNAMENTS = {
   bird: '작은 새',
   house: '작은 집',
   cocoa: '핫초코',
-  tangerine: '귤',
-  fishbread: '붕어빵',
 }
 export const KINDS = Object.keys(ORNAMENTS)
 

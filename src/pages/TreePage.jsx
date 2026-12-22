@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import OwnerActions from '../components/OwnerActions.jsx'
+import LetterModal from '../components/LetterModal.jsx'
 import Footer from '../components/Footer.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
@@ -16,7 +17,7 @@ export default function TreePage({ code }) {
   const [tree, setTree] = useState(null)
   const [loadError, setLoadError] = useState(null)
   const owner = Boolean(tree?.owner) // 서버가 브라우저 ID 로 알려 줍니다
-  const [step, setStep] = useState(null) // name > pick > write > done | view | unlock | owner. null 이면 첫 단계
+  const [step, setStep] = useState(null) // name > pick > write > done | unlock | owner. null 이면 첫 단계
   const mode = step ?? (owner ? 'owner' : 'name')
   const [page, setPage] = useState(0)
   const [nickname, setNickname] = useState('')
@@ -24,7 +25,7 @@ export default function TreePage({ code }) {
   const [letter, setLetter] = useState('')
   const [sealed, setSealed] = useState(false) // 12월 25일에 열기
   const [password, setPassword] = useState('')
-  const [opened, setOpened] = useState(null)
+  const [openedId, setOpenedId] = useState(null) // 편지를 펼쳐 본 오너먼트
   const [justHung, setJustHung] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -142,21 +143,18 @@ export default function TreePage({ code }) {
   }
 
   const waiting = ornaments.filter((o) => o.sealed && !o.letter).length
-  const current = opened && ornaments.find((o) => o.id === opened.id)
-  const text = current?.letter
-
+  const opened = ornaments.find((o) => o.id === openedId)
   const open = (o) => {
-    setOpened(o)
+    setOpenedId(o.id)
     setPage(pageOf(o))
-    show('view')
   }
-  const move = (d) => {
-    const i = ornaments.findIndex((o) => o.id === opened.id)
-    open(ornaments[(i + d + ornaments.length) % ornaments.length])
-  }
+  // 이전·다음은 내가 읽을 수 있는 편지끼리만 넘깁니다. 주인은 전부, 친구는 자기가 쓴 것만.
+  const mine = owner ? ornaments : ornaments.filter((o) => o.mine)
+  const turn = mine.indexOf(opened)
+  const move = turn >= 0 && mine.length > 1 ? (d) => open(mine[(turn + d + mine.length) % mine.length]) : null
 
   return (
-    <main className="layout">
+    <main className="layout" data-step={mode}>
       <header className="top">
         <h1>{tree.name}의 트리</h1>
         <p>{ornaments.length ? `오너먼트 ${ornaments.length}개` : '첫 오너먼트를 기다리고 있어요'}</p>
@@ -168,7 +166,6 @@ export default function TreePage({ code }) {
           style={tree.style}
           ornaments={ornaments}
           page={page}
-          activeId={mode === 'view' ? opened?.id : null}
           justHung={justHung}
           onOpen={choosing ? null : open}
           draft={choosing && (drag.held || draft?.page === page) ? draft : null}
@@ -189,6 +186,7 @@ export default function TreePage({ code }) {
         <div className="panel">
           {mode === 'name' && (
             <form onSubmit={startPick} noValidate>
+              {!owner && !justHung && <p>{tree.name}님이 트리에 초대했어요. 오너먼트를 달고 편지를 남겨 주세요.</p>}
               <label>닉네임
                 <input value={nickname} maxLength={10} onChange={(e) => setNickname(e.target.value)} placeholder="누가 다는 오너먼트인가요?" autoComplete="nickname" />
               </label>
@@ -203,16 +201,16 @@ export default function TreePage({ code }) {
 
           {mode === 'pick' && (
             <>
-              <p>마음에 드는 오너먼트를 트리로 끌어다 놓으세요.</p>
+              <p>{draft ? `${ORNAMENTS[draft.kind]}, 끌어서 자리를 옮겨도 돼요.` : '마음에 드는 걸 트리로 끌어다 놓으세요.'}</p>
               <div className="kinds" role="radiogroup" aria-label="오너먼트 모양">
                 {KINDS.map((k) => (
-                  <button key={k} role="radio" aria-checked={k === draft?.kind} onClick={() => { if (!drag.moved.current) choose(k); drag.moved.current = false }} onPointerDown={(e) => drag.start(e, k)}>
+                  <button key={k} role="radio" aria-checked={k === draft?.kind} title={ORNAMENTS[k]} onClick={() => { if (!drag.moved.current) choose(k); drag.moved.current = false }} onPointerDown={(e) => drag.start(e, k)}>
                     <Ornament kind={k} /><span>{ORNAMENTS[k]}</span>
                   </button>
                 ))}
               </div>
               {error && <p className="error" role="alert">{error}</p>}
-              <div className="row">
+              <div className="row stick">
                 <button className="btn quiet" onClick={() => show('name')}>뒤로</button>
                 <button className="btn" onClick={() => {
                   if (!draft) return setError('오너먼트를 먼저 트리에 달아 주세요.')
@@ -226,7 +224,7 @@ export default function TreePage({ code }) {
           {mode === 'write' && (
             <form onSubmit={hang} noValidate>
               <label>{tree.name}님에게 보내는 편지
-                <textarea autoFocus rows={4} value={letter} maxLength={LETTER_MAX} onChange={(e) => setLetter(e.target.value)} placeholder="메리 크리스마스!" />
+                <textarea autoFocus rows={3} value={letter} maxLength={LETTER_MAX} onChange={(e) => setLetter(e.target.value)} placeholder="메리 크리스마스!" />
               </label>
               <small className="hint"><span>{tree.name}님과 나만 읽을 수 있어요</span><span>{letter.length}/{LETTER_MAX}</span></small>
               {opensLater && (
@@ -238,7 +236,7 @@ export default function TreePage({ code }) {
                 </label>
               )}
               {error && <p className="error" role="alert">{error}</p>}
-              <div className="row">
+              <div className="row stick">
                 <button type="button" className="btn quiet" onClick={() => show('pick')}>뒤로</button>
                 <button className="btn" disabled={busy}>{busy ? '다는 중' : '트리에 달기'}</button>
               </div>
@@ -251,23 +249,6 @@ export default function TreePage({ code }) {
               <button className="btn" onClick={() => go('')}>나도 트리 만들기</button>
               <button className="btn quiet" onClick={() => show('name')}>하나 더 달기</button>
             </>
-          )}
-
-          {mode === 'view' && opened && (
-            <article className="letter" aria-live="polite">
-              <h2>{opened.nickname}님의 {ORNAMENTS[opened.kind]}</h2>
-              {text
-                ? <p className="hand">{text}</p>
-                : <p>{owner && current?.sealed ? '크리스마스가 되면 열리는 편지예요.' : `편지는 ${tree.name}님과 쓴 사람만 읽을 수 있어요.`}</p>}
-              {current?.mine && <small>내가 쓴 편지예요.{current.sealed && ` ${tree.name}님에게는 크리스마스에 열려요.`}</small>}
-              <div className="row">
-                {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(-1)}>이전</button>}
-                <button className="btn" onClick={() => show(null)}>
-                  닫기
-                </button>
-                {ornaments.length > 1 && <button className="btn quiet" onClick={() => move(1)}>다음</button>}
-              </div>
-            </article>
           )}
 
           {mode === 'unlock' && (
@@ -298,6 +279,7 @@ export default function TreePage({ code }) {
         </div>
         <Footer />
       </section>
+      {opened && <LetterModal ornament={opened} to={tree.name} owner={owner} onMove={move} onClose={() => setOpenedId(null)} />}
     </main>
   )
 }

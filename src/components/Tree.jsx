@@ -5,7 +5,7 @@ import { useDark } from '../lib/time.js'
 
 const at = ([x, y]) => ({ left: x + '%', top: y + '%' })
 
-export default function Tree({ ref, style = 'line', ornaments, page = 0, activeId, justHung, onOpen, draft, drag }) {
+export default function Tree({ ref, style = 'line', ornaments, page = 0, justHung, onOpen, draft, drag }) {
   const dark = useDark()
   return (
     <div className="tree" ref={ref}>
@@ -15,7 +15,7 @@ export default function Tree({ ref, style = 'line', ornaments, page = 0, activeI
         const Tag = onOpen ? 'button' : 'span'
         return (
           <Tag key={o.id}
-            className={`hung${o.id === activeId ? ' is-active' : ''}${o.id === justHung ? ' is-new' : ''}`}
+            className={`hung${o.id === justHung ? ' is-new' : ''}`}
             style={{ ...at(placeOf(style, o)), '--sway': `${-(o.slot * 1.7) % 6}s` }}
             {...(onOpen && { onClick: () => onOpen(o), 'aria-label': `${o.nickname}님이 단 ${ORNAMENTS[o.kind]}` })}>
             <Ornament kind={o.kind} />
