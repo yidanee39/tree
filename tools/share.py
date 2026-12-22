@@ -1,0 +1,49 @@
+# 카톡 등에 링크를 보냈을 때 나오는 미리보기 그림(og.jpg)과 파비콘을 그립니다. 실행: python tools/share.py
+import pathlib, numpy as np
+from PIL import Image
+import draw as D
+PUB = pathlib.Path(__file__).resolve().parent.parent / 'public'
+
+class Zoom:
+    # 같은 그림을 확대해서 다시 긋는다 (사진처럼 늘리지 않아 결이 또렷함)
+    def __init__(s, sheet, k, dx, dy): s.s, s.k, s.o = sheet, k, np.array([dx, dy]); s.r = sheet.r; s.dark = sheet.dark
+    def t(s, p): return np.array(p, float) * s.k + s.o
+    def line(s, pts, w, col, p=.8, taper=True, jit=1.2, raw=False):
+        s.s.line(s.t(D.curve(pts) if not raw else pts), w * s.k, col, p, taper, jit * s.k, True)
+    def fill(s, poly, col, w=9, gap=.8, ang=-.7, p=.72, passes=1, over=2, raw=False):
+        s.s.fill(s.t(poly if raw else D.curve(list(poly) + [poly[0]])), col, w * s.k, gap, ang, p, passes, over * s.k, True)
+
+def paper(bg, w, h):
+    im = Image.new('RGB', (w, h), bg); t = Image.open(D.ART / 'paper.webp')
+    for x in range(0, w, 400):
+        for y in range(0, h, 400): im.paste(t, (x, y), t)
+    return im
+def flat(sheet):
+    a = sheet.a[..., None]; rgb = np.where(a > .01, (sheet.c - (1 - a) * sheet.paper) / np.maximum(a, .01), 0)
+    return Image.fromarray((np.clip(np.concatenate([rgb, a], -1), 0, 1) * 255 + .5).astype(np.uint8))
+
+def og():
+    im = paper('#26314f', 1200, 630)
+    st = Image.open(D.ART / 'stars.webp').crop((400, 60, 1600, 690)); im.paste(st, (0, 0), st)
+    m = Image.open(D.ART / 'moon.webp').resize((170, 170)); im.paste(m, (190, 90), m)
+    s = D.Sheet('#26314f', 65, 1, 1200, 630); z = Zoom(s, 1.46, 600 - 396 * 1.46, 96 - 352 * 1.46)
+    D.A(z)
+    for k, x, y in (('bauble', 385, 528), ('star', 330, 622), ('mitten', 482, 622)): D.orn(z, k, x, y, .98)
+    t = flat(s); im.paste(t, (0, 0), t)
+    for _ in range(26):
+        f = Image.open(D.ART / 'flake.webp').resize((int(s.r.uniform(9, 20)),) * 2); im.paste(f, (int(s.r.uniform(0, 1180)), int(s.r.uniform(0, 610))), f)
+    im.save(PUB / 'og.jpg', quality=88)
+
+def icon():
+    s = D.Sheet('#d9d8cc', 12, 1, 512, 512)
+    s.fill([(226, 420), (288, 420), (290, 496), (224, 496)], '#8a5a3a', 26, .6, 1.5, 1.2, 2, 1)
+    for poly, c, a in (([(256, 250), (350, 340), (462, 436), (256, 448), (50, 436), (162, 340)], '#2f6a5c', -.3), ([(256, 160), (340, 250), (418, 330), (256, 342), (94, 330), (172, 250)], '#46814f', .4), ([(256, 70), (310, 150), (362, 222), (256, 232), (150, 222), (202, 150)], '#79a653', -.5)):
+        s.fill(poly, c, 34, .6, a, 1.25, 2, 1)
+    star = [(256 + r * np.cos(t), 74 + r * np.sin(t)) for r, t in ((70 if i % 2 == 0 else 32, -np.pi / 2 + i * np.pi / 5) for i in range(10))]
+    s.fill(np.vstack([D.curve([a, b]) for a, b in zip(star, star[1:] + star[:1])]), '#eab03a', 20, .6, -.5, 1.3, 2, .5, True)
+    for x, y, c in ((205, 300, '#c8432f'), (318, 385, '#c8432f'), (300, 205, '#f6ecd6'), (150, 395, '#f6ecd6')): s.line([(x, y), (x + 3, y + 2)], 46, c, 1.4, jit=.5)
+    t = flat(s)
+    t.resize((96, 96), Image.LANCZOS).save(PUB / 'favicon.png')
+    t.resize((48, 48), Image.LANCZOS).save(PUB / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
+    b = paper('#26314f', 512, 512); u = t.resize((390, 390), Image.LANCZOS); b.paste(u, (61, 56), u); b.resize((180, 180), Image.LANCZOS).save(PUB / 'apple-touch-icon.png')
+og(); icon()
