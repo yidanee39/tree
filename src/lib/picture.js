@@ -43,7 +43,8 @@ export async function drawPicture({ tree, code, page, period, dark }) {
   g.font = `600 64px ${font}`; g.fillText(title, 64, 122)
   g.font = `400 30px ${font}`; g.fillText(`오너먼트 ${tree.ornaments.length}개`, 66, 172)
   g.fillStyle = color('--navy')
-  g.font = `400 26px ${font}`; g.textAlign = 'center'
+  g.globalAlpha = 0.5 // 주소는 그림을 방해하지 않게 옅게
+  g.font = `400 22px ${font}`; g.textAlign = 'center'
   g.fillText(linkOf(code).replace(/^https?:\/\//, ''), W / 2, H - 28)
 
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('no_image'))), 'image/png'))
