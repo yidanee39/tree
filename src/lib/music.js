@@ -29,6 +29,8 @@ const listeners = new Set()
 async function sync() {
   if (!ctx) return
   const want = on ? song : null
+  // 아이폰은 무음 모드에서 웹 소리를 꺼 버립니다. 직접 켠 음악이니 음악 앱처럼 나오게 합니다.
+  if (navigator.audioSession) navigator.audioSession.type = want ? 'playback' : 'auto'
   if (playing && playing.file !== want?.file) {
     const old = playing
     playing = null
@@ -61,6 +63,7 @@ async function sync() {
 function unlock() {
   const Audio = window.AudioContext ?? window.webkitAudioContext
   if (!Audio) return
+  if (navigator.audioSession) navigator.audioSession.type = 'playback'
   ctx ??= new Audio()
   ctx.resume()
   sync()
