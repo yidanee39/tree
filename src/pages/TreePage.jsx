@@ -341,8 +341,10 @@ export default function TreePage({ code }) {
         </div>
         <Maker />
       </section>
-      {lit && (owner && ornaments.length
-        ? <Christmas style={tree.style} ornaments={ornaments} line={`${tree.name}님에게 온 편지 ${ornaments.length}통이 모두 열렸어요.`} button="편지 읽기" onGo={() => open(ornaments[0])} onClose={unlight} />
+      {lit && (owner
+        ? <Christmas name={tree.name} style={tree.style} ornaments={ornaments} onClose={unlight}
+            line={ornaments.length ? `${tree.name}님에게 온 편지 ${ornaments.length}통이 모두 열렸어요.` : `${tree.name}님의 트리에 불이 켜졌어요.`}
+            button={ornaments.length ? '편지 읽기' : '내 트리 보기'} onGo={() => ornaments.length && open(ornaments[0])} />
         : <Christmas {...friendScene()} onClose={unlight} />)}
       {opened && <LetterModal ornament={opened} to={tree.name} owner={owner} onMove={move} onClose={() => setOpenedId(null)} />}
     </main>

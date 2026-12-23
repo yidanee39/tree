@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import CrayonText from './CrayonText.jsx'
 import Ornament from './Ornament.jsx'
 import { Snowfall } from './Scene.jsx'
 import { art } from '../lib/art.js'
@@ -12,7 +13,7 @@ const wait = (y) => ({ '--wait': `${(0.9 + (y / 85) * 1.6).toFixed(2)}s` }) // �
 const at = ([x, y]) => ({ left: x + '%', top: y + '%' })
 
 // 불 꺼진 트리에 별부터 차례로 불이 켜지고, 크레용으로 "메리 크리스마스"를 씁니다.
-export default function Christmas({ style, ornaments, page = 0, line, button, onGo, also, onAlso, onClose }) {
+export default function Christmas({ name, style, ornaments, page = 0, line, button, onGo, also, onAlso, onClose }) {
   const dialog = useRef(null)
   const started = useRef(0)
   const [skip, setSkip] = useState(false)
@@ -35,7 +36,8 @@ export default function Christmas({ style, ornaments, page = 0, line, button, on
       <dialog ref={dialog} tabIndex={-1} className={skip ? 'xmas is-skipped' : 'xmas'} aria-labelledby="xmas-title" onClick={tap} onClose={onClose}>
         <div className="xmas-sky" style={{ backgroundImage: `url(${art('stars')})` }} />
         <Snowfall />
-        <h2 id="xmas-title" aria-label="메리 크리스마스">
+        <h2 id="xmas-title" aria-label={name ? `${name}님, 메리 크리스마스` : '메리 크리스마스'}>
+          {name && <CrayonText className="xmas-name" text={`${name}님,`} style={{ '--wait': '2.6s', '--write': '.6s' }} />}
           <img src={art('merry-1')} alt="" style={{ '--wait': '3s', '--write': '.7s' }} />
           <img src={art('merry-2')} alt="" style={{ '--wait': '3.6s', '--write': '1.2s' }} />
         </h2>

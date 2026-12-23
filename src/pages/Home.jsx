@@ -133,7 +133,7 @@ export default function Home() {
         <Maker />
       </section>
       {lit && (own
-        ? <Christmas style={own.style} ornaments={own.ornaments} button={own.ornaments.length ? '편지 읽기' : '내 트리 보기'} onGo={() => go(mine[0].code)} onClose={unlight}
+        ? <Christmas name={own.name} style={own.style} ornaments={own.ornaments} button={own.ornaments.length ? '편지 읽기' : '내 트리 보기'} onGo={() => go(mine[0].code)} onClose={unlight}
             line={own.ornaments.length ? `${own.name}님에게 온 편지 ${own.ornaments.length}통이 모두 열렸어요.` : `${own.name}님의 트리에 불이 켜졌어요.`} />
         : <Christmas style={style} ornaments={decorOf(style)} line="오늘 트리를 세워도 늦지 않았어요." button="트리 세우기" onClose={unlight} />)}
     </main>
