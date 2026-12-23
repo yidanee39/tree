@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import CrayonText from './CrayonText.jsx'
 import Ornament from './Ornament.jsx'
 import { Snowfall } from './Scene.jsx'
 import { art } from '../lib/art.js'
+import { showable } from '../lib/glyph.js'
 import { pageOf, placeOf, slotsOf } from '../lib/slots.js'
 import { PeriodContext } from '../lib/time.js'
 
@@ -11,8 +13,19 @@ const BURSTS = [[1, 10, 30, 46, 3], [2, 90, 22, 42, 5.2], [0, 84, 62, 34, 7.4], 
 const wait = (y) => ({ '--wait': `${(0.9 + (y / 85) * 1.6).toFixed(2)}s` }) // 위에서부터 켜집니다
 const at = ([x, y]) => ({ left: x + '%', top: y + '%' })
 
+// 주인에게 보여 줄 이름과 한마디. 이 기기가 못 그리는 이모지는 빼고, 이름이 비면 부르지 않습니다.
+export function ownerScene(tree, count) {
+  const name = showable(tree.name)
+  const who = name && `${name}님`
+  return {
+    name,
+    line: count ? `${who && `${who}에게 온 `}편지 ${count}통이 모두 열렸어요.` : `${who ? `${who}의` : '내'} 트리에 불이 켜졌어요.`,
+    button: count ? '편지 읽기' : '내 트리 보기',
+  }
+}
+
 // 불 꺼진 트리에 별부터 차례로 불이 켜지고, 크레용으로 "메리 크리스마스"를 씁니다.
-export default function Christmas({ style, ornaments, page = 0, line, button, onGo, also, onAlso, onClose }) {
+export default function Christmas({ name, style, ornaments, page = 0, line, button, onGo, also, onAlso, onClose }) {
   const dialog = useRef(null)
   const started = useRef(0)
   const [skip, setSkip] = useState(false)
@@ -35,7 +48,8 @@ export default function Christmas({ style, ornaments, page = 0, line, button, on
       <dialog ref={dialog} tabIndex={-1} className={skip ? 'xmas is-skipped' : 'xmas'} aria-labelledby="xmas-title" onClick={tap} onClose={onClose}>
         <div className="xmas-sky" style={{ backgroundImage: `url(${art('stars')})` }} />
         <Snowfall />
-        <h2 id="xmas-title" aria-label="메리 크리스마스">
+        <h2 id="xmas-title" aria-label={name ? `${name}님, 메리 크리스마스` : '메리 크리스마스'}>
+          {name && <CrayonText className="xmas-name" text={`${name}님,`} style={{ '--wait': '2.6s', '--write': '.6s' }} />}
           <img src={art('merry-1')} alt="" style={{ '--wait': '3s', '--write': '.7s' }} />
           <img src={art('merry-2')} alt="" style={{ '--wait': '3.6s', '--write': '1.2s' }} />
         </h2>
