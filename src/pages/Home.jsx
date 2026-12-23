@@ -97,13 +97,13 @@ export default function Home() {
               </label>
               <label>트리 코드
                 <input value={code} onChange={(e) => setCode(cleanCode(e.target.value))} autoCapitalize="none" spellCheck="false" autoComplete="off" />
-                <small>영문 소문자, 숫자, 하이픈(-) 4~20자. 꼭 기억해 주세요.</small>
+                <small>영문 소문자, 숫자, 하이픈(-) 4~20자</small>
                 <small>친구 초대 주소: {linkOf(code || '코드').replace(/^https?:\/\//, '')}</small>
               </label>
               <label>비밀번호
                 <input type="password" value={password} maxLength={30} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder="6~30자" />
-                <small>다른 기기에서 편지를 읽을 때 써요. 꼭 기억해 주세요.</small>
               </label>
+              <p className="keep">다른 기기에서도 편지를 읽으려면<br /><b>트리 코드와 비밀번호를 꼭 기억해 주세요.</b></p>
               {error && <p className="error" role="alert">{error}</p>}
               <div className="row stick">
                 <button type="button" className="btn quiet" onClick={() => show('start')}>뒤로</button>
