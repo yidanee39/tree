@@ -15,12 +15,13 @@ const fromUrl = () => {
 const read = () => (memory ? current : fromUrl())
 const path = (code) => base + (code ? '?' + code : '')
 
-// style: 친구 트리에서 고른 모양. 첫 화면이 이어받아 바로 이름 적는 칸으로 갑니다.
-let picked = null
-export const pickedStyle = () => picked
+// 친구 트리에서 고른 모양(style)과 방금 쓴 닉네임(name)을 첫 화면이 이어받습니다.
+// 모양까지 골랐으면 바로 이름 적는 칸으로 갑니다.
+let carried = {}
+export const carriedOver = () => carried
 
-export function go(code, style = null) {
-  picked = style
+export function go(code, { style, name } = {}) {
+  carried = { style, name }
   if (memory) current = code
   else history.pushState(null, '', path(code))
   listeners.forEach((fn) => fn())

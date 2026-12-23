@@ -33,6 +33,8 @@ p { text-wrap: balance; }
 .top { position: relative; z-index: 2; width: 100%; max-width: 488px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 24px 0; color: var(--title); transition: color 2s; pointer-events: none; }
 .top h1 { font-size: 26px; font-weight: 600; line-height: 1.3; letter-spacing: -.02em; }
 .top p { font-size: 15px; margin-top: 2px; }
+/* 한 줄이 늘어난 만큼 트리를 줄여서 버튼 자리를 지킵니다. */
+.top .eve { font-weight: 600; margin-bottom: -14px; white-space: nowrap; }
 .mytree { float: right; position: relative; pointer-events: auto; margin: 2px 0 6px 12px; padding: 5px 13px; border: 0; border-radius: 16px; background: #ffffffb8; color: var(--navy); font-size: 14px; box-shadow: inset 0 0 0 1px var(--line); }
 .mytree::before { content: ''; position: absolute; inset: -7px -6px; } /* 작게 보여도 누르는 자리는 넉넉하게 */
 .mytree:hover { background: #fff; }
@@ -40,6 +42,13 @@ p { text-wrap: balance; }
 .ground { position: relative; background: linear-gradient(transparent, var(--snow) 90px); padding: 30px 24px calc(28px + env(safe-area-inset-bottom)); }
 /* --need: 제목과 아래 내용이 차지하는 높이. 화면이 작으면 트리를 줄여서 다음 버튼까지 한 화면에 보이게 합니다. */
 [data-step='start'] { --need: 408px; }
+/* 적을 칸이 셋이라, 비밀번호까지 한눈에 보이게 트리를 더 줄입니다. */
+[data-step='create'] .stage { flex-basis: clamp(94px, 100svh - 520px, 520px); }
+[data-step='create'] form { gap: 10px; }
+/* 칸 이름 옆의 작은 설명. 글을 적은 뒤에도 보입니다. */
+.field { display: flex; align-items: baseline; gap: 8px; }
+.keep { font-size: 15px; line-height: 1.45; }
+.keep b { font-weight: 600; }
 [data-step='write'] { --need: 420px; }
 [data-step='done'] { --need: 446px; }
 @media (min-width: 420px) { [data-step='pick'] { --need: 408px; } }
@@ -199,8 +208,10 @@ html:not(.keys) :is(.letter, .letter *, .hung):focus-visible, .letter:focus-visi
 
 /* 아주 낮은 화면(작은 휴대폰)에서는 제목을 줄여 버튼과 체크박스 자리를 냅니다. */
 @media (max-height: 600px) and (max-width: 859px) {
+  [data-step='create'] .stage { flex-basis: 96px; }
+  [data-step='create'] .stick { position: static; }
   .top { padding-top: calc(16px + env(safe-area-inset-top)); }
-  .top p { display: none; }
+  .top p:not(.eve) { display: none; }
   .sky { height: 150px; }
   .stage { flex-basis: clamp(150px, 100svh - var(--need, 390px) + 36px, 520px); }
 }

@@ -12,7 +12,7 @@ import { go } from '../lib/router.js'
 import { decorOf, freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
 import { koreanTime } from '../lib/time.js'
 import { useDrag, useSwipe } from '../lib/gesture.js'
-import { isChristmas, useChristmas } from '../lib/christmas.js'
+import { EVE, isChristmas, isEve, useChristmas } from '../lib/christmas.js'
 import { useLock } from '../lib/lock.js'
 import { forget, myTrees, remember } from '../lib/mine.js'
 import { messageOf, store } from '../lib/store.js'
@@ -202,9 +202,10 @@ export default function TreePage({ code }) {
         {/* 링크로 온 친구에게는 들어오자마자 자기 트리로 가는 길을 보여 줍니다. */}
         {!owner && !choosing && mode !== 'unlock' && (preview
           ? <button className="mytree" onClick={() => setWish(null)}>친구 트리 보기</button>
-          : <button className="mytree" onClick={() => go(own?.code ?? '')}>{own ? '내 트리 보기' : '나도 트리 만들기'}</button>)}
+          : <button className="mytree" onClick={() => go(own?.code ?? '', { name: nickname.trim() })}>{own ? '내 트리 보기' : '나도 트리 만들기'}</button>)}
         <h1>{preview ? '내 트리' : `${tree.name}의 트리`}</h1>
         <p>{preview ? '친구들이 이렇게 꾸며 줄 거예요' : ornaments.length ? `오너먼트 ${ornaments.length}개` : '첫 오너먼트를 기다리고 있어요'}</p>
+        {isEve() && !choosing && !preview && <p className="eve">{EVE}</p>}
       </header>
 
       <section className={drag.held ? 'stage is-dragging' : 'stage'} {...swipe}>
@@ -303,7 +304,7 @@ export default function TreePage({ code }) {
                   <TreeStyles value={wish} onChange={setWish} />
                   <div className="row stick">
                     <button className="btn quiet" onClick={calm(() => show('name'))}>하나 더 달기</button>
-                    <button className="btn" onClick={calm(() => go('', wish))}>{wish ? '이 트리로 만들기' : '나도 트리 만들기'}</button>
+                    <button className="btn" onClick={calm(() => go('', { style: wish, name: nickname.trim() }))}>{wish ? '이 트리로 만들기' : '나도 트리 만들기'}</button>
                   </div>
                 </>
               )}
