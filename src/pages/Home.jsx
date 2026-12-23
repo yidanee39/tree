@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import Maker from '../components/Maker.jsx'
 import Christmas from '../components/Christmas.jsx'
 import Tree from '../components/Tree.jsx'
+import TreeStyles from '../components/TreeStyles.jsx'
 import { Snow } from '../components/Scene.jsx'
-import { go, linkOf } from '../lib/router.js'
-import { decorOf, TREES } from '../lib/slots.js'
-import { art } from '../lib/art.js'
-import { useDark } from '../lib/time.js'
+import { go, linkOf, pickedStyle } from '../lib/router.js'
+import { decorOf } from '../lib/slots.js'
 import { isChristmas, isPreview, nearChristmas, useChristmas } from '../lib/christmas.js'
 import { useLock } from '../lib/lock.js'
 import { myTrees } from '../lib/mine.js'
@@ -17,9 +16,8 @@ const randomCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('')
 
 export default function Home() {
-  const dark = useDark()
-  const [mode, setMode] = useState('start')
-  const [style, setStyle] = useState('line')
+  const [mode, setMode] = useState(pickedStyle() ? 'create' : 'start')
+  const [style, setStyle] = useState(pickedStyle() ?? 'line')
   const [name, setName] = useState('')
   const [code, setCode] = useState(randomCode)
   const [password, setPassword] = useState('')
@@ -82,13 +80,7 @@ export default function Home() {
                 <p>어떤 트리를 세울까요?</p>
                 {mine.length > 0 && <button className="link" onClick={() => (mine.length > 1 ? show('mine') : go(mine[0].code))}>내 트리 보기</button>}
               </div>
-              <div className="styles" role="radiogroup" aria-label="트리 모양">
-                {Object.entries(TREES).map(([id, label]) => (
-                  <button key={id} role="radio" aria-checked={id === style} onClick={() => setStyle(id)}>
-                    <img src={art(`tree-${id}${dark ? '-dark' : ''}`)} alt="" /><span>{label}</span>
-                  </button>
-                ))}
-              </div>
+              <TreeStyles value={style} onChange={setStyle} />
               <button className="btn stick" onClick={() => show('create')}>이 트리로 만들기</button>
               <div className="links">
                 <button className="link" onClick={() => show('find')}>코드로 트리 찾아가기</button>
