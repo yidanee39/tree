@@ -42,6 +42,9 @@ p { text-wrap: balance; }
 .ground { position: relative; background: linear-gradient(transparent, var(--snow) 90px); padding: 30px 24px calc(28px + env(safe-area-inset-bottom)); }
 /* --need: 제목과 아래 내용이 차지하는 높이. 화면이 작으면 트리를 줄여서 다음 버튼까지 한 화면에 보이게 합니다. */
 [data-step='start'] { --need: 408px; }
+/* 적을 칸이 셋이라, 비밀번호까지 한눈에 보이게 트리를 더 줄입니다. */
+[data-step='create'] .stage { flex-basis: clamp(110px, 100svh - 518px, 520px); }
+[data-step='create'] form { gap: 10px; }
 [data-step='write'] { --need: 420px; }
 [data-step='done'] { --need: 446px; }
 @media (min-width: 420px) { [data-step='pick'] { --need: 408px; } }
@@ -201,6 +204,8 @@ html:not(.keys) :is(.letter, .letter *, .hung):focus-visible, .letter:focus-visi
 
 /* 아주 낮은 화면(작은 휴대폰)에서는 제목을 줄여 버튼과 체크박스 자리를 냅니다. */
 @media (max-height: 600px) and (max-width: 859px) {
+  [data-step='create'] .stage { flex-basis: 96px; }
+  [data-step='create'] .stick { position: static; }
   .top { padding-top: calc(16px + env(safe-area-inset-top)); }
   .top p:not(.eve) { display: none; }
   .sky { height: 150px; }

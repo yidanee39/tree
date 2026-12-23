@@ -4,7 +4,7 @@ import Christmas from '../components/Christmas.jsx'
 import Tree from '../components/Tree.jsx'
 import TreeStyles from '../components/TreeStyles.jsx'
 import { Snow } from '../components/Scene.jsx'
-import { go, linkOf, pickedStyle } from '../lib/router.js'
+import { go, carriedOver, linkOf } from '../lib/router.js'
 import { decorOf } from '../lib/slots.js'
 import { EVE, isChristmas, isEve, isPreview, nearChristmas, useChristmas } from '../lib/christmas.js'
 import { useLock } from '../lib/lock.js'
@@ -16,9 +16,10 @@ const randomCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('')
 
 export default function Home() {
-  const [mode, setMode] = useState(pickedStyle() ? 'create' : 'start')
-  const [style, setStyle] = useState(pickedStyle() ?? 'line')
-  const [name, setName] = useState('')
+  const [from] = useState(carriedOver)
+  const [mode, setMode] = useState(from.style ? 'create' : 'start')
+  const [style, setStyle] = useState(from.style ?? 'line')
+  const [name, setName] = useState(from.name ?? '')
   const [code, setCode] = useState(randomCode)
   const [password, setPassword] = useState('')
   const [find, setFind] = useState('')
@@ -70,7 +71,7 @@ export default function Home() {
 
   return (
     <main className="layout" data-step={mode}>
-      <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1><p>이 트리 위로 해가 뜨고, 노을이 지고, 밤이 내려요</p>{isEve() && mode === 'start' && <p className="eve">{EVE}</p>}</header>
+      <header className="top"><h1>{mode === 'create' ? '내 트리 세우기' : <>트리를 세우면<br />친구들이 꾸며 줘요</>}</h1>{mode !== 'create' && <p>이 트리 위로 해가 뜨고, 노을이 지고, 밤이 내려요</p>}{isEve() && mode === 'start' && <p className="eve">{EVE}</p>}</header>
       <section className="stage"><Tree style={style} ornaments={decorOf(style)} /></section>
       <section className="ground"><Snow />
         <div className="panel">
@@ -92,16 +93,16 @@ export default function Home() {
           {mode === 'create' && (
             <form onSubmit={create} noValidate>
               <label>이름
-                <input autoFocus value={name} maxLength={10} onChange={(e) => setName(e.target.value)} placeholder="트리에 붙일 내 이름" autoComplete="nickname" />
+                <input autoFocus={!from.name} value={name} maxLength={10} onChange={(e) => setName(e.target.value)} placeholder="트리에 붙일 내 이름" autoComplete="nickname" />
               </label>
               <label>트리 코드
                 <input value={code} onChange={(e) => setCode(cleanCode(e.target.value))} autoCapitalize="none" spellCheck="false" autoComplete="off" />
-                <small>영문 소문자, 숫자, 하이픈(-)으로 4~20자까지 쓸 수 있어요. 내 트리를 다시 찾을 때 필요하니 꼭 기억해 주세요.</small>
+                <small>영문 소문자, 숫자, 하이픈(-) 4~20자. 꼭 기억해 주세요.</small>
                 <small>친구 초대 주소: {linkOf(code || '코드').replace(/^https?:\/\//, '')}</small>
               </label>
               <label>비밀번호
                 <input type="password" value={password} maxLength={30} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder="6~30자" />
-                <small>다른 기기에서 편지를 읽을 때 써요. 다시 찾을 수 없으니 꼭 기억해 주세요.</small>
+                <small>다른 기기에서 편지를 읽을 때 써요. 꼭 기억해 주세요.</small>
               </label>
               {error && <p className="error" role="alert">{error}</p>}
               <div className="row stick">
