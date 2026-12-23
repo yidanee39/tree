@@ -4,10 +4,11 @@ import OwnerActions from '../components/OwnerActions.jsx'
 import MyTreeCard from '../components/MyTreeCard.jsx'
 import TreeStyles from '../components/TreeStyles.jsx'
 import Maker from '../components/Maker.jsx'
-import Christmas from '../components/Christmas.jsx'
+import Christmas, { ownerScene } from '../components/Christmas.jsx'
 import LetterModal from '../components/LetterModal.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
+import { showable } from '../lib/glyph.js'
 import { go } from '../lib/router.js'
 import { decorOf, freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
 import { koreanTime } from '../lib/time.js'
@@ -183,13 +184,15 @@ export default function TreePage({ code }) {
   // 크리스마스 장면에서 친구가 볼 것: 남의 트리여도 내가 단 오너먼트와 내 트리가 주인공이 되게 합니다.
   const friendScene = () => {
     const last = mine.at(-1)
+    const host = showable(tree.name)
+    const theirs = host ? `${host}님의` : '친구의'
     return {
       style: tree.style,
       ornaments,
       page: last ? pageOf(last) : 0,
       line: last
-        ? `${tree.name}님의 트리에서 내가 단 ${mine.length > 1 ? `오너먼트 ${mine.length}개` : ORNAMENTS[last.kind]}에도 불이 켜졌어요.`
-        : `${tree.name}님의 트리에 불이 켜졌어요.`,
+        ? `${theirs} 트리에서 내가 단 ${mine.length > 1 ? `오너먼트 ${mine.length}개` : ORNAMENTS[last.kind]}에도 불이 켜졌어요.`
+        : `${theirs} 트리에 불이 켜졌어요.`,
       button: last ? '트리 보러 가기' : '오너먼트 달고 축하하기',
       also: own ? '내 트리도 불 켜러 가기' : '나도 트리 세우기',
       onAlso: () => go(own?.code ?? ''),
@@ -342,9 +345,7 @@ export default function TreePage({ code }) {
         <Maker />
       </section>
       {lit && (owner
-        ? <Christmas name={tree.name} style={tree.style} ornaments={ornaments} onClose={unlight}
-            line={ornaments.length ? `${tree.name}님에게 온 편지 ${ornaments.length}통이 모두 열렸어요.` : `${tree.name}님의 트리에 불이 켜졌어요.`}
-            button={ornaments.length ? '편지 읽기' : '내 트리 보기'} onGo={() => ornaments.length && open(ornaments[0])} />
+        ? <Christmas {...ownerScene(tree, ornaments.length)} style={tree.style} ornaments={ornaments} onGo={() => ornaments.length && open(ornaments[0])} onClose={unlight} />
         : <Christmas {...friendScene()} onClose={unlight} />)}
       {opened && <LetterModal ornament={opened} to={tree.name} owner={owner} onMove={move} onClose={() => setOpenedId(null)} />}
     </main>
