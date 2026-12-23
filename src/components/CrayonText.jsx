@@ -25,10 +25,9 @@ export default function CrayonText({ text, ...props }) {
         const sx = Math.min(w - 1, Math.max(0, Math.round(x + wave(y, x) * 0.8 + (Math.random() - 0.5) * 2.4)))
         const sy = Math.min(h - 1, Math.max(0, Math.round(y + wave(x, y) * 0.8 + (Math.random() - 0.5) * 2.4)))
         const i = (y * w + x) * 4
-        const a = from.data[(sy * w + sx) * 4 + 3]
-        to.data[i] = 251
-        to.data[i + 1] = 238
-        to.data[i + 2] = 203
+        const j = (sy * w + sx) * 4
+        const a = from.data[j + 3]
+        for (let k = 0; k < 3; k++) to.data[i + k] = from.data[j + k] // 이모지는 제 색 그대로
         to.data[i + 3] = Math.random() < 0.1 ? a * 0.25 : a * 0.96
       }
       g.putImageData(to, 0, 0)
