@@ -9,7 +9,7 @@ import LetterModal from '../components/LetterModal.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
-import { freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
+import { decorOf, freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
 import { koreanTime } from '../lib/time.js'
 import { useDrag, useSwipe } from '../lib/gesture.js'
 import { isChristmas, useChristmas } from '../lib/christmas.js'
@@ -37,7 +37,7 @@ export default function TreePage({ code }) {
   const [busy, setBusy] = useState(false)
 
   const [own] = useState(() => myTrees()[0]) // 내가 세운 트리
-  const [wish, setWish] = useState('line') // 다 달고 나서 고르는 내 트리 모양
+  const [wish, setWish] = useState(null) // 다 달고 나서 고르는 내 트리 모양. 고르면 위에 크게 미리 보여 줍니다
   const once = useLock()
   const doneAt = useRef(0)
   // 연타하던 손가락이 새로 나온 버튼까지 누르지 않게 잠깐 기다립니다.
@@ -64,6 +64,7 @@ export default function TreePage({ code }) {
 
   const ornaments = useMemo(() => [...(tree?.ornaments ?? [])].sort((a, b) => a.slot - b.slot), [tree])
   const choosing = mode === 'pick' || mode === 'write'
+  const preview = mode === 'done' ? wish : null
   const used = ornaments.length ? Math.max(...ornaments.map(pageOf)) + 1 : 1
   // 달 때 지금 있는 그루가 다 찼으면 빈 그루를 하나 더 보여 줍니다.
   const allFull = Array.from({ length: used }, (_, p) => p).every((p) => isFull(ornaments, p))
@@ -142,6 +143,7 @@ export default function TreePage({ code }) {
       setDraft(null)
       setSealed(false)
       doneAt.current = Date.now()
+      setWish(null)
       show('done')
     } catch (err) {
       setError(messageOf(err))
@@ -198,23 +200,25 @@ export default function TreePage({ code }) {
     <main className="layout" data-step={mode}>
       <header className="top">
         {/* 링크로 온 친구에게는 들어오자마자 자기 트리로 가는 길을 보여 줍니다. */}
-        {!owner && !choosing && mode !== 'unlock' && <button className="mytree" onClick={() => go(own?.code ?? '')}>{own ? '내 트리 보기' : '나도 트리 만들기'}</button>}
-        <h1>{tree.name}의 트리</h1>
-        <p>{ornaments.length ? `오너먼트 ${ornaments.length}개` : '첫 오너먼트를 기다리고 있어요'}</p>
+        {!owner && !choosing && mode !== 'unlock' && (preview
+          ? <button className="mytree" onClick={() => setWish(null)}>친구 트리 보기</button>
+          : <button className="mytree" onClick={() => go(own?.code ?? '')}>{own ? '내 트리 보기' : '나도 트리 만들기'}</button>)}
+        <h1>{preview ? '내 트리' : `${tree.name}의 트리`}</h1>
+        <p>{preview ? '친구들이 이렇게 꾸며 줄 거예요' : ornaments.length ? `오너먼트 ${ornaments.length}개` : '첫 오너먼트를 기다리고 있어요'}</p>
       </header>
 
       <section className={drag.held ? 'stage is-dragging' : 'stage'} {...swipe}>
         <Tree
           ref={treeRef}
-          style={tree.style}
-          ornaments={ornaments}
-          page={page}
+          style={preview ?? tree.style}
+          ornaments={preview ? decorOf(preview) : ornaments}
+          page={preview ? 0 : page}
           justHung={justHung}
-          onOpen={choosing ? null : open}
+          onOpen={choosing || preview ? null : open}
           draft={choosing && (drag.held || draft?.page === page) ? draft : null}
           drag={drag}
         />
-        {pages > 1 && (
+        {pages > 1 && !preview && (
           <nav className="pager" aria-label="트리 넘기기">
             <button disabled={page === 0} onClick={() => setPage(page - 1)} aria-label="이전 트리">‹</button>
             <span className="dots" role="img" aria-label={`${pages}그루 중 ${page + 1}번째`}>
@@ -287,7 +291,7 @@ export default function TreePage({ code }) {
 
           {mode === 'done' && (
             <>
-              <p role="status">오너먼트를 달았어요. 누르면 내 편지가 열려요.</p>
+              <p role="status">{preview ? '이 모양이 마음에 들면 바로 만들 수 있어요.' : '오너먼트를 달았어요. 누르면 내 편지가 열려요.'}</p>
               {owner || own ? (
                 <>
                   {!owner && <MyTreeCard own={own} />}
@@ -299,7 +303,7 @@ export default function TreePage({ code }) {
                   <TreeStyles value={wish} onChange={setWish} />
                   <div className="row stick">
                     <button className="btn quiet" onClick={calm(() => show('name'))}>하나 더 달기</button>
-                    <button className="btn" onClick={calm(() => go('', wish))}>이 트리로 만들기</button>
+                    <button className="btn" onClick={calm(() => go('', wish))}>{wish ? '이 트리로 만들기' : '나도 트리 만들기'}</button>
                   </div>
                 </>
               )}
