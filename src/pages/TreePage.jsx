@@ -8,7 +8,6 @@ import Christmas from '../components/Christmas.jsx'
 import LetterModal from '../components/LetterModal.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
-import { art } from '../lib/art.js'
 import { go } from '../lib/router.js'
 import { freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
 import { koreanTime } from '../lib/time.js'
@@ -199,7 +198,7 @@ export default function TreePage({ code }) {
     <main className="layout" data-step={mode}>
       <header className="top">
         {/* 링크로 온 친구에게는 들어오자마자 자기 트리로 가는 길을 보여 줍니다. */}
-        {!owner && !choosing && <button className="mytree" onClick={() => go(own?.code ?? '')}><img src={art('tree-fill')} alt="" />{own ? '내 트리 보기' : '나도 트리 만들기'}</button>}
+        {!owner && !choosing && mode !== 'unlock' && <button className="mytree" onClick={() => go(own?.code ?? '')}>{own ? '내 트리 보기' : '나도 트리 만들기'}</button>}
         <h1>{tree.name}의 트리</h1>
         <p>{ornaments.length ? `오너먼트 ${ornaments.length}개` : '첫 오너먼트를 기다리고 있어요'}</p>
       </header>
