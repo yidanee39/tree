@@ -6,7 +6,7 @@ import TreeStyles from '../components/TreeStyles.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go, linkOf, pickedStyle } from '../lib/router.js'
 import { decorOf } from '../lib/slots.js'
-import { isChristmas, isPreview, nearChristmas, useChristmas } from '../lib/christmas.js'
+import { EVE, isChristmas, isEve, isPreview, nearChristmas, useChristmas } from '../lib/christmas.js'
 import { useLock } from '../lib/lock.js'
 import { myTrees } from '../lib/mine.js'
 import { isDemo, isValidCode, messageOf, store } from '../lib/store.js'
@@ -70,7 +70,7 @@ export default function Home() {
 
   return (
     <main className="layout" data-step={mode}>
-      <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1><p>이 트리 위로 해가 뜨고, 노을이 지고, 밤이 내려요</p></header>
+      <header className="top"><h1>트리를 세우면<br />친구들이 꾸며 줘요</h1><p>이 트리 위로 해가 뜨고, 노을이 지고, 밤이 내려요</p>{isEve() && mode === 'start' && <p className="eve">{EVE}</p>}</header>
       <section className="stage"><Tree style={style} ornaments={decorOf(style)} /></section>
       <section className="ground"><Snow />
         <div className="panel">

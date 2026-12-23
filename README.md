@@ -62,7 +62,7 @@ npm run dev    # 실제 Supabase 에 연결
 1. SQL Editor 에서 `supabase/schema.sql` 전체를 실행합니다. 파일이 바뀔 때마다 전체를 다시 실행하면 되고, 기존 데이터는 유지됩니다.
 2. `.env` 에 주소와 publishable 키를 넣습니다. 공개해도 되는 키만 넣고, secret 키는 넣지 마세요.
 
-이름이 모두 `xmas_` 로 시작해서 같은 프로젝트의 다른 테이블과 섞이지 않습니다. 트리와 편지가 얼마나 늘었는지는 `supabase/stats.sql` 로 볼 수 있습니다.
+이름이 모두 `xmas_` 로 시작해서 같은 프로젝트의 다른 테이블과 섞이지 않습니다. 한눈에 보는 성적표는 `supabase/summary.sql`, 날짜별로 늘어난 수는 `supabase/stats.sql` 로 볼 수 있습니다.
 
 ### 배포
 

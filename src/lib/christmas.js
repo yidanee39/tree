@@ -5,6 +5,9 @@ const START = Date.parse('2026-12-25T00:00:00+09:00') // schema.sql 의 xmas_ope
 const END = START + 24 * 3600_000
 // 자정에 바로 보여 줄 수 있게 하루 전부터 내 트리를 미리 받아 둡니다.
 export const nearChristmas = () => Date.now() >= START - 24 * 3600_000 && Date.now() < END
+// 24일 하루 동안 제목 아래에 한 줄로 알립니다.
+export const isEve = () => Date.now() >= START - 24 * 3600_000 && Date.now() < START
+export const EVE = '오늘 밤 12시에 트리에 불이 켜져요'
 export const isChristmas = () => Date.now() >= START && Date.now() < END
 
 const KEY = 'tree-christmas'
