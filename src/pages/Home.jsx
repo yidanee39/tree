@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Maker from '../components/Maker.jsx'
+import Christmas from '../components/Christmas.jsx'
 import Tree from '../components/Tree.jsx'
+import TreeStyles from '../components/TreeStyles.jsx'
 import { Snow } from '../components/Scene.jsx'
-import { go, linkOf } from '../lib/router.js'
-import { decorOf, TREES } from '../lib/slots.js'
-import { art } from '../lib/art.js'
-import { useDark } from '../lib/time.js'
+import { go, linkOf, pickedStyle } from '../lib/router.js'
+import { decorOf } from '../lib/slots.js'
+import { isChristmas, isPreview, nearChristmas, useChristmas } from '../lib/christmas.js'
 import { useLock } from '../lib/lock.js'
 import { myTrees } from '../lib/mine.js'
 import { isDemo, isValidCode, messageOf, store } from '../lib/store.js'
@@ -15,9 +16,8 @@ const randomCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('')
 
 export default function Home() {
-  const dark = useDark()
-  const [mode, setMode] = useState('start')
-  const [style, setStyle] = useState('line')
+  const [mode, setMode] = useState(pickedStyle() ? 'create' : 'start')
+  const [style, setStyle] = useState(pickedStyle() ?? 'line')
   const [name, setName] = useState('')
   const [code, setCode] = useState(randomCode)
   const [password, setPassword] = useState('')
@@ -27,6 +27,12 @@ export default function Home() {
 
   const [mine] = useState(myTrees)
   const once = useLock()
+  // 내 트리가 있으면 크리스마스 장면을 예시 트리 대신 내 트리로 보여 줍니다. undefined: 받아 오는 중
+  const [own, setOwn] = useState(mine.length && (isDemo || isPreview || nearChristmas()) ? undefined : null)
+  useEffect(() => {
+    if (own === undefined) store.getTree(mine[0].code).then((t) => setOwn(t.owner ? t : null), () => setOwn(null))
+  }, [])
+  const [lit, unlight, relight] = useChristmas(own ? mine[0].code : 'guest', mode === 'start' && own !== undefined)
 
   const show = (m) => { setMode(m); setError('') }
 
@@ -74,18 +80,13 @@ export default function Home() {
                 <p>어떤 트리를 세울까요?</p>
                 {mine.length > 0 && <button className="link" onClick={() => (mine.length > 1 ? show('mine') : go(mine[0].code))}>내 트리 보기</button>}
               </div>
-              <div className="styles" role="radiogroup" aria-label="트리 모양">
-                {Object.entries(TREES).map(([id, label]) => (
-                  <button key={id} role="radio" aria-checked={id === style} onClick={() => setStyle(id)}>
-                    <img src={art(`tree-${id}${dark ? '-dark' : ''}`)} alt="" /><span>{label}</span>
-                  </button>
-                ))}
-              </div>
+              <TreeStyles value={style} onChange={setStyle} />
               <button className="btn stick" onClick={() => show('create')}>이 트리로 만들기</button>
               <div className="links">
                 <button className="link" onClick={() => show('find')}>코드로 트리 찾아가기</button>
                 {isDemo && <button className="link" onClick={() => go('sample')}>예시 트리 구경하기</button>}
               </div>
+              {isChristmas() && <button type="button" className="link again" onClick={relight}>🎄 트리에 불 켜지는 장면 다시 보기</button>}
             </>
           )}
           {mode === 'create' && (
@@ -131,6 +132,10 @@ export default function Home() {
         </div>
         <Maker />
       </section>
+      {lit && (own
+        ? <Christmas style={own.style} ornaments={own.ornaments} button={own.ornaments.length ? '편지 읽기' : '내 트리 보기'} onGo={() => go(mine[0].code)} onClose={unlight}
+            line={own.ornaments.length ? `${own.name}님에게 온 편지 ${own.ornaments.length}통이 모두 열렸어요.` : `${own.name}님의 트리에 불이 켜졌어요.`} />
+        : <Christmas style={style} ornaments={decorOf(style)} line="오늘 트리를 세워도 늦지 않았어요." button="트리 세우기" onClose={unlight} />)}
     </main>
   )
 }

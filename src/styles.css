@@ -33,11 +33,15 @@ p { text-wrap: balance; }
 .top { position: relative; z-index: 2; width: 100%; max-width: 488px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 24px 0; color: var(--title); transition: color 2s; pointer-events: none; }
 .top h1 { font-size: 26px; font-weight: 600; line-height: 1.3; letter-spacing: -.02em; }
 .top p { font-size: 15px; margin-top: 2px; }
+.mytree { float: right; position: relative; pointer-events: auto; margin: 2px 0 6px 12px; padding: 5px 13px; border: 0; border-radius: 16px; background: #ffffffb8; color: var(--navy); font-size: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.mytree::before { content: ''; position: absolute; inset: -7px -6px; } /* 작게 보여도 누르는 자리는 넉넉하게 */
+.mytree:hover { background: #fff; }
 .stage { touch-action: pan-y; flex: 1 0 clamp(190px, 100svh - var(--need, 390px), 520px); transition: flex-basis .35s; position: relative; z-index: 1; container-type: size; margin-top: 4px; }
 .ground { position: relative; background: linear-gradient(transparent, var(--snow) 90px); padding: 30px 24px calc(28px + env(safe-area-inset-bottom)); }
 /* --need: 제목과 아래 내용이 차지하는 높이. 화면이 작으면 트리를 줄여서 다음 버튼까지 한 화면에 보이게 합니다. */
 [data-step='start'] { --need: 408px; }
 [data-step='write'] { --need: 420px; }
+[data-step='done'] { --need: 446px; }
 @media (min-width: 420px) { [data-step='pick'] { --need: 408px; } }
 .stick { position: sticky; z-index: 2; bottom: calc(12px + env(safe-area-inset-bottom)); }
 .stick .btn.quiet { background: #fff; }
@@ -92,7 +96,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; }
 .btn.quiet { background: #ffffffb8; color: var(--navy); font-weight: 400; box-shadow: inset 0 0 0 1px var(--line); }
 .btn.quiet:hover { background: #fff; }
 .row { display: flex; gap: 10px; }
-.row .quiet { flex: 0 1 96px; }
+.row .quiet { flex: 0 0 auto; min-width: 96px; white-space: nowrap; }
 .row .wide { flex: 1; }
 .note:empty { display: none; }
 .address { text-align: center; user-select: all; -webkit-user-select: all; }
@@ -101,6 +105,13 @@ a.btn { display: grid; place-items: center; text-decoration: none; }
 .mine { display: flex; justify-content: space-between; align-items: center; }
 .mine b { font-weight: 600; }
 .maker { position: relative; z-index: 2; margin-top: 28px; text-align: center; font-size: 13px; color: var(--navy); opacity: .5; }
+.mycard { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px; border: 0; border-radius: 6px; background: var(--paper) 0 0 / 200px, #fdfbf5; box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
+.mycard:hover { box-shadow: inset 0 0 0 2px var(--navy); }
+.mycard-trees { flex: none; display: flex; }
+.mycard-trees img { width: 36px; margin-right: -8px; }
+.mycard-text { display: grid; gap: 1px; padding-left: 6px; }
+.mycard b, .next { font-weight: 600; }
+.next { margin-top: 4px; font-size: 18px; }
 .links { display: flex; justify-content: space-between; flex-wrap: wrap; }
 .link { min-height: 44px; border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 
@@ -134,6 +145,48 @@ html:not(.keys) :is(.letter, .letter *, .hung):focus-visible, .letter:focus-visi
 @keyframes unfold { from { opacity: 0; transform: perspective(700px) rotateX(-70deg); } }
 @keyframes swing { 0% { rotate: 0deg; translate: 0 -30px; opacity: 0; } 25% { translate: 0; opacity: 1; rotate: 14deg; } 50% { rotate: -9deg; } 75% { rotate: 4deg; } 100% { rotate: 0deg; } }
 
+/* ---------- 크리스마스 당일: 트리에 불이 켜지는 장면 ---------- */
+.again { align-self: center; }
+.xmas { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--paper) 0 0 / 200px, #1b2440; color: var(--navy); cursor: pointer; }
+.xmas[open] { display: flex; flex-direction: column; }
+.xmas:focus-visible { outline: none; }
+.xmas::backdrop { background: #1b2440; }
+.xmas-sky { position: absolute; inset: 0 0 24%; background: center bottom / max(100%, 800px) auto no-repeat; opacity: .8; }
+.xmas .snowfall { position: absolute; inset: 0; }
+.xmas h2 { position: relative; z-index: 2; margin: calc(clamp(14px, 4svh, 44px) + env(safe-area-inset-top)) auto 0; display: flex; flex-direction: column; align-items: center; --size: min(80vw, 46svh, 430px); }
+.xmas h2 img { display: block; width: var(--size); animation: write var(--write) var(--wait) linear both; }
+.xmas h2 img:first-child { width: calc(var(--size) * 0.409); margin-bottom: calc(var(--size) * -.012); }
+.xmas-stage { position: relative; z-index: 1; flex: 1; min-height: 0; container-type: size; margin-top: clamp(16px, 3.4svh, 34px); }
+.xmas .tree-art { animation: lamp 1.8s .9s both; }
+.xmas .hung { animation: lamp .6s var(--wait) both, sway 6s var(--sway) infinite ease-in-out; }
+.light { position: absolute; width: 13%; aspect-ratio: 1; margin: -6.5% 0 0 -6.5%; background: center / 46%, center / 100%; background-repeat: no-repeat; animation: light .5s var(--wait) both, twinkle 3.4s calc(var(--wait) + .6s) infinite ease-in-out; }
+.rays { position: absolute; left: 50.8%; top: 6.4%; width: 40%; margin: -20% 0 0 -20%; animation: shine .8s .5s ease-out both; }
+/* 내가 단 오너먼트는 맨 마지막에 가장 크고 밝게 켜집니다. */
+.xmas .hung.is-mine { z-index: 3; scale: 1.5; animation: mine 1.1s 3.4s cubic-bezier(.3, 1.7, .5, 1) both, sway 6s var(--sway) infinite ease-in-out; }
+.xmas .hung.is-mine::before { content: ''; position: absolute; inset: -45%; z-index: -1; background: radial-gradient(closest-side, #fbdc8cb0, #fbdc8c00); }
+/* 별에서 크게 한 번, 그다음 양옆에서 되풀이해서 터지는 폭죽 */
+.boom { position: absolute; left: 50.8%; top: 6.4%; width: 150%; margin: -75% 0 0 -75%; opacity: 0; animation: boom 3.8s .5s linear, boom-light 3.8s .5s linear; }
+.burst { position: absolute; translate: -50% -50%; animation: burst 9s var(--wait) infinite linear both, burst-light 9s var(--wait) infinite linear both; }
+.xmas-ground { position: relative; margin-top: -26px; padding: 74px 24px calc(28px + env(safe-area-inset-bottom)); background: center top / max(100%, 800px) auto no-repeat; }
+.xmas-ground::before { content: ''; position: absolute; inset: 60px 0 0; background: linear-gradient(transparent, #cbd2e4 50px); }
+.xmas-end { position: relative; z-index: 2; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; text-align: center; animation: fade .7s 4.7s both; }
+.xmas-end p { font-size: 17px; }
+.xmas-end .btn { flex: none; }
+.xmas-end .link { align-self: center; margin: -8px 0 -14px; }
+.is-skipped :is(h2 img, .boom, .rays, .tree-art, .xmas-end) { animation: none; }
+.is-skipped .hung, .is-skipped .hung.is-mine { animation: sway 6s var(--sway) infinite ease-in-out; }
+.is-skipped .light { animation: twinkle 3.4s var(--wait) infinite ease-in-out; }
+@keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
+@keyframes lamp { from { opacity: .16; } }
+@keyframes mine { from { opacity: .16; scale: 1; } }
+@keyframes light { from { opacity: 0; scale: .3; } }
+@keyframes twinkle { 50% { opacity: .68; } }
+@keyframes boom { 0% { scale: .1; animation-timing-function: cubic-bezier(.15, .6, .35, 1); } 48% { scale: 1; animation-timing-function: ease-in-out; } 100% { scale: 1.05; } }
+@keyframes boom-light { 0%, 100% { opacity: 0; } 10%, 48% { opacity: 1; } }
+@keyframes burst { 0% { scale: .1; animation-timing-function: cubic-bezier(.15, .6, .35, 1); } 26% { scale: 1; animation-timing-function: ease-in-out; } 60%, 100% { scale: 1.05; } }
+@keyframes burst-light { 0%, 60%, 100% { opacity: 0; } 5%, 26% { opacity: .95; } }
+@keyframes shine { from { opacity: 0; scale: .5; } }
+
 .picture { margin: auto; width: min(400px, 100vw - 32px); max-height: calc(100dvh - 32px); padding: 14px; border: 0; border-radius: 8px; background: #fff; color: var(--navy); }
 .picture[open] { display: flex; flex-direction: column; gap: 12px; }
 .picture::backdrop { background: #10162ab3; }
@@ -141,6 +194,7 @@ html:not(.keys) :is(.letter, .letter *, .hung):focus-visible, .letter:focus-visi
 .picture p { font-size: 14px; }
 .picture .btn { flex: none; }
 
+.demo button { border: 0; background: none; padding: 0; text-decoration: underline; }
 .demo { position: relative; z-index: 3; padding: 6px 12px; background: #171c2e; color: #fff; font-size: 13px; text-align: center; }
 
 /* 아주 낮은 화면(작은 휴대폰)에서는 제목을 줄여 버튼과 체크박스 자리를 냅니다. */

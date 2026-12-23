@@ -5,6 +5,7 @@ import TreePage from './pages/TreePage.jsx'
 import { colorsOf, PeriodContext, usePeriod } from './lib/time.js'
 import { useCode } from './lib/router.js'
 import { isDemo } from './lib/store.js'
+import { previewChristmas } from './lib/christmas.js'
 import { art } from './lib/art.js'
 
 export default function App() {
@@ -30,7 +31,7 @@ export default function App() {
     <PeriodContext.Provider value={period}>
       <div className="page" style={vars}>
         <Scene />
-        {isDemo && <p className="demo">미리보기 모드예요. 이 브라우저에만 저장돼요.</p>}
+        {isDemo && <p className="demo">미리보기 모드예요. 이 브라우저에만 저장돼요. <button onClick={previewChristmas}>크리스마스 장면 보기</button></p>}
         {code ? <TreePage key={code} code={code} /> : <Home />}
       </div>
     </PeriodContext.Provider>

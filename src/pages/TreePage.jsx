@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Tree from '../components/Tree.jsx'
 import OwnerActions from '../components/OwnerActions.jsx'
+import MyTreeCard from '../components/MyTreeCard.jsx'
+import TreeStyles from '../components/TreeStyles.jsx'
 import Maker from '../components/Maker.jsx'
+import Christmas from '../components/Christmas.jsx'
 import LetterModal from '../components/LetterModal.jsx'
 import Ornament, { KINDS, ORNAMENTS } from '../components/Ornament.jsx'
 import { Snow } from '../components/Scene.jsx'
 import { go } from '../lib/router.js'
-import { freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
+import { decorOf, freeSpot, isFull, MAX_ORNAMENTS, openPage, pageOf, PER_TREE, roomiest } from '../lib/slots.js'
 import { koreanTime } from '../lib/time.js'
 import { useDrag, useSwipe } from '../lib/gesture.js'
+import { isChristmas, useChristmas } from '../lib/christmas.js'
 import { useLock } from '../lib/lock.js'
-import { forget, remember } from '../lib/mine.js'
+import { forget, myTrees, remember } from '../lib/mine.js'
 import { messageOf, store } from '../lib/store.js'
 
 const LETTER_MAX = 200
@@ -32,6 +36,8 @@ export default function TreePage({ code }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const [own] = useState(() => myTrees()[0]) // 내가 세운 트리
+  const [wish, setWish] = useState(null) // 다 달고 나서 고르는 내 트리 모양. 고르면 위에 크게 미리 보여 줍니다
   const once = useLock()
   const doneAt = useRef(0)
   // 연타하던 손가락이 새로 나온 버튼까지 누르지 않게 잠깐 기다립니다.
@@ -58,6 +64,7 @@ export default function TreePage({ code }) {
 
   const ornaments = useMemo(() => [...(tree?.ornaments ?? [])].sort((a, b) => a.slot - b.slot), [tree])
   const choosing = mode === 'pick' || mode === 'write'
+  const preview = mode === 'done' ? wish : null
   const used = ornaments.length ? Math.max(...ornaments.map(pageOf)) + 1 : 1
   // 달 때 지금 있는 그루가 다 찼으면 빈 그루를 하나 더 보여 줍니다.
   const allFull = Array.from({ length: used }, (_, p) => p).every((p) => isFull(ornaments, p))
@@ -76,6 +83,8 @@ export default function TreePage({ code }) {
     return () => clearTimeout(t)
   }, [tree, load])
 
+  // 편지를 쓰거나 읽는 중에는 끼어들지 않습니다. 주인에게는 자기 트리마다 한 번씩 보여 줍니다.
+  const [lit, unlight, relight] = useChristmas(owner ? code : 'guest', Boolean(tree) && !choosing && !openedId && mode !== 'unlock')
   const treeRef = useRef(null)
   const put = (next) => {
     if (isFull(ornaments, page)) return setError('이 그루는 다 찼어요. 다른 그루로 넘겨서 달아 주세요.')
@@ -134,6 +143,7 @@ export default function TreePage({ code }) {
       setDraft(null)
       setSealed(false)
       doneAt.current = Date.now()
+      setWish(null)
       show('done')
     } catch (err) {
       setError(messageOf(err))
@@ -170,25 +180,45 @@ export default function TreePage({ code }) {
   const turn = mine.indexOf(opened)
   const move = turn >= 0 && mine.length > 1 ? (d) => open(mine[(turn + d + mine.length) % mine.length]) : null
 
+  // 크리스마스 장면에서 친구가 볼 것: 남의 트리여도 내가 단 오너먼트와 내 트리가 주인공이 되게 합니다.
+  const friendScene = () => {
+    const last = mine.at(-1)
+    return {
+      style: tree.style,
+      ornaments,
+      page: last ? pageOf(last) : 0,
+      line: last
+        ? `${tree.name}님의 트리에서 내가 단 ${mine.length > 1 ? `오너먼트 ${mine.length}개` : ORNAMENTS[last.kind]}에도 불이 켜졌어요.`
+        : `${tree.name}님의 트리에 불이 켜졌어요.`,
+      button: last ? '트리 보러 가기' : '오너먼트 달고 축하하기',
+      also: own ? '내 트리도 불 켜러 가기' : '나도 트리 세우기',
+      onAlso: () => go(own?.code ?? ''),
+    }
+  }
+
   return (
     <main className="layout" data-step={mode}>
       <header className="top">
-        <h1>{tree.name}의 트리</h1>
-        <p>{ornaments.length ? `오너먼트 ${ornaments.length}개` : '첫 오너먼트를 기다리고 있어요'}</p>
+        {/* 링크로 온 친구에게는 들어오자마자 자기 트리로 가는 길을 보여 줍니다. */}
+        {!owner && !choosing && mode !== 'unlock' && (preview
+          ? <button className="mytree" onClick={() => setWish(null)}>친구 트리 보기</button>
+          : <button className="mytree" onClick={() => go(own?.code ?? '')}>{own ? '내 트리 보기' : '나도 트리 만들기'}</button>)}
+        <h1>{preview ? '내 트리' : `${tree.name}의 트리`}</h1>
+        <p>{preview ? '친구들이 이렇게 꾸며 줄 거예요' : ornaments.length ? `오너먼트 ${ornaments.length}개` : '첫 오너먼트를 기다리고 있어요'}</p>
       </header>
 
       <section className={drag.held ? 'stage is-dragging' : 'stage'} {...swipe}>
         <Tree
           ref={treeRef}
-          style={tree.style}
-          ornaments={ornaments}
-          page={page}
+          style={preview ?? tree.style}
+          ornaments={preview ? decorOf(preview) : ornaments}
+          page={preview ? 0 : page}
           justHung={justHung}
-          onOpen={choosing ? null : open}
+          onOpen={choosing || preview ? null : open}
           draft={choosing && (drag.held || draft?.page === page) ? draft : null}
           drag={drag}
         />
-        {pages > 1 && (
+        {pages > 1 && !preview && (
           <nav className="pager" aria-label="트리 넘기기">
             <button disabled={page === 0} onClick={() => setPage(page - 1)} aria-label="이전 트리">‹</button>
             <span className="dots" role="img" aria-label={`${pages}그루 중 ${page + 1}번째`}>
@@ -211,7 +241,6 @@ export default function TreePage({ code }) {
               <button className="btn">오너먼트 고르기</button>
               <div className="links">
                 <button type="button" className="link" onClick={() => show(owner ? 'owner' : 'unlock')}>{owner ? '주인 화면으로' : '내 트리예요, 편지 읽기'}</button>
-                <button type="button" className="link" onClick={() => go('')}>나도 트리 만들기</button>
               </div>
             </form>
           )}
@@ -262,9 +291,22 @@ export default function TreePage({ code }) {
 
           {mode === 'done' && (
             <>
-              <p role="status">{nickname.trim()}님의 오너먼트를 달았어요. 오너먼트를 누르면 내가 쓴 편지를 다시 볼 수 있어요.</p>
-              <button className="btn" onClick={calm(() => go(''))}>나도 트리 만들기</button>
-              <button className="btn quiet" onClick={calm(() => show('name'))}>하나 더 달기</button>
+              <p role="status">{preview ? '이 모양이 마음에 들면 바로 만들 수 있어요.' : '오너먼트를 달았어요. 누르면 내 편지가 열려요.'}</p>
+              {owner || own ? (
+                <>
+                  {!owner && <MyTreeCard own={own} />}
+                  <button className="btn quiet" onClick={calm(() => show('name'))}>하나 더 달기</button>
+                </>
+              ) : (
+                <>
+                  <p className="next">이번엔 내 트리를 세워 볼까요?</p>
+                  <TreeStyles value={wish} onChange={setWish} />
+                  <div className="row stick">
+                    <button className="btn quiet" onClick={calm(() => show('name'))}>하나 더 달기</button>
+                    <button className="btn" onClick={calm(() => go('', wish))}>{wish ? '이 트리로 만들기' : '나도 트리 만들기'}</button>
+                  </div>
+                </>
+              )}
             </>
           )}
 
@@ -290,12 +332,17 @@ export default function TreePage({ code }) {
               <OwnerActions tree={tree} code={code} page={page} />
               <div className="links">
                 <button className="link" onClick={() => show('name')}>오너먼트 달기</button>
+                <button className="link" onClick={() => go('')}>트리 하나 더 만들기</button>
               </div>
             </>
           )}
+          {!choosing && mode !== 'unlock' && isChristmas() && <button type="button" className="link again" onClick={relight}>🎄 트리에 불 켜지는 장면 다시 보기</button>}
         </div>
         <Maker />
       </section>
+      {lit && (owner && ornaments.length
+        ? <Christmas style={tree.style} ornaments={ornaments} line={`${tree.name}님에게 온 편지 ${ornaments.length}통이 모두 열렸어요.`} button="편지 읽기" onGo={() => open(ornaments[0])} onClose={unlight} />
+        : <Christmas {...friendScene()} onClose={unlight} />)}
       {opened && <LetterModal ornament={opened} to={tree.name} owner={owner} onMove={move} onClose={() => setOpenedId(null)} />}
     </main>
   )
